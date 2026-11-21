@@ -1,6 +1,6 @@
 # Mythos核心：SDK与运行时
 
-Mythos 是一个多媒体处理程序。它将不同功能封装为任务节点，通过组装任务节点得到工作流。Mythos 通用 SDK 模块主要包含数据抽象和接口定义。
+Mythos 是一个多媒体处理程序。它将不同功能封装为任务节点，通过组装任务节点得到工作流。SDK 模块 `mythos-sdk` 主要包含数据抽象和接口定义，运行时模块 `mythos-runtime` 包含 Mythos 的核心功能。二者存在 `mythos-runtime -> mythos-sdk` 的单向依赖。
 
 ## 1. 文件资源抽象
 
