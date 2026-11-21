@@ -30,54 +30,54 @@ public final class TypedSlot<T> implements Serializable {
     }
 
     public TypeRef<T> type() {
-        return type;
+        return this.type;
     }
 
     public Slot<T> slot() {
-        return slot;
+        return this.slot;
     }
 
     public Slot.Status status() {
-        return slot.status();
+        return this.slot.status();
     }
 
     public boolean isSet() {
-        return slot.isSet();
+        return this.slot.isSet();
     }
 
     public boolean isNull() {
-        return slot.isNull();
+        return this.slot.isNull();
     }
 
     public boolean isLocked() {
-        return slot.isLocked();
+        return this.slot.isLocked();
     }
 
     public T get() {
-        return slot.get();
+        return this.slot.get();
     }
 
     public T getOrDefault(T fallback) {
-        return slot.getOrDefault(fallback);
+        return this.slot.getOrDefault(fallback);
     }
 
     public void set(T value) {
-        slot.set(value);
+        this.slot.set(value);
     }
 
     public void setAndLock(T value) {
-        slot.setAndLock(value);
+        this.slot.setAndLock(value);
     }
 
     public void lock() {
-        slot.lock();
+        this.slot.lock();
     }
 
     public void unlock() {
-        slot.unlock();
+        this.slot.unlock();
     }
 
     public void unset() {
-        slot.unset();
+        this.slot.unset();
     }
 }

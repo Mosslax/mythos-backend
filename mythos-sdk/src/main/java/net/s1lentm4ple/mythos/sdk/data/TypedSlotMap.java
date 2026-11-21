@@ -20,13 +20,13 @@ public final class TypedSlotMap implements Serializable {
     private final Map<String, TypedSlot<?>> entries = new ConcurrentHashMap<>();
 
     public <T> Slot<T> get(String name, TypeRef<T> type) {
-        TypedSlot<?> entry = entries.get(requireName(name));
+        TypedSlot<?> entry = this.entries.get(TypedSlotMap.requireName(name));
         Objects.requireNonNull(type, "type");
         if (entry == null) {
             return null;
         }
         if (!entry.type().equals(type)) {
-            throw typeMismatch(name, entry.type(), type);
+            throw TypedSlotMap.typeMismatch(name, entry.type(), type);
         }
 
         @SuppressWarnings("unchecked")
@@ -35,37 +35,37 @@ public final class TypedSlotMap implements Serializable {
     }
 
     public <T> void set(String name, TypeRef<T> type, T value) {
-        slotForWrite(name, type).set(value);
+        this.slotForWrite(name, type).set(value);
     }
 
     public <T> void setAndLock(String name, TypeRef<T> type, T value) {
-        slotForWrite(name, type).setAndLock(value);
+        this.slotForWrite(name, type).setAndLock(value);
     }
 
     public boolean contains(String name) {
-        return entries.containsKey(requireName(name));
+        return this.entries.containsKey(TypedSlotMap.requireName(name));
     }
 
     public Set<String> names() {
-        return Set.copyOf(entries.keySet());
+        return Set.copyOf(this.entries.keySet());
     }
 
     public int size() {
-        return entries.size();
+        return this.entries.size();
     }
 
     public boolean isEmpty() {
-        return entries.isEmpty();
+        return this.entries.isEmpty();
     }
 
     private <T> Slot<T> slotForWrite(String name, TypeRef<T> type) {
-        String key = requireName(name);
+        String key = TypedSlotMap.requireName(name);
         Objects.requireNonNull(type, "type");
 
-        TypedSlot<?> entry = entries.computeIfAbsent(
+        TypedSlot<?> entry = this.entries.computeIfAbsent(
                 key, ignored -> TypedSlot.empty(type));
         if (!entry.type().equals(type)) {
-            throw typeMismatch(key, entry.type(), type);
+            throw TypedSlotMap.typeMismatch(key, entry.type(), type);
         }
 
         @SuppressWarnings("unchecked")

@@ -1,9 +1,6 @@
 package net.s1lentm4ple.mythos.sdk.data;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class TypedSlotTest {
@@ -13,13 +10,13 @@ class TypedSlotTest {
         TypeRef<String> type = TypeRef.of(String.class);
         TypedSlot<String> slot = TypedSlot.empty(type);
 
-        assertEquals(type, slot.type());
-        assertEquals(Slot.Status.UNSET, slot.status());
+        Assertions.assertEquals(type, slot.type());
+        Assertions.assertEquals(Slot.Status.UNSET, slot.status());
 
         slot.set("value");
 
-        assertEquals(Slot.Status.SET, slot.status());
-        assertEquals("value", slot.get());
+        Assertions.assertEquals(Slot.Status.SET, slot.status());
+        Assertions.assertEquals("value", slot.get());
     }
 
     @Test
@@ -28,8 +25,8 @@ class TypedSlotTest {
 
         slot.setAndLock("locked");
 
-        assertEquals(Slot.Status.LOCKED, slot.status());
-        assertTrue(slot.isLocked());
-        assertThrows(IllegalStateException.class, () -> slot.set("other"));
+        Assertions.assertEquals(Slot.Status.LOCKED, slot.status());
+        Assertions.assertTrue(slot.isLocked());
+        Assertions.assertThrows(IllegalStateException.class, () -> slot.set("other"));
     }
 }

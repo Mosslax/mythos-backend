@@ -1,11 +1,8 @@
 package net.s1lentm4ple.mythos.sdk.data;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.Set;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class TypedSlotMapTest {
@@ -16,10 +13,10 @@ class TypedSlotMapTest {
 
         slots.set("width", TypeRef.of(Integer.class), 1920);
 
-        assertEquals(1920, slots.get("width", TypeRef.of(Integer.class)).get());
-        assertEquals(Set.of("width"), slots.names());
-        assertEquals(1, slots.size());
-        assertTrue(slots.contains("width"));
+        Assertions.assertEquals(1920, slots.get("width", TypeRef.of(Integer.class)).get());
+        Assertions.assertEquals(Set.of("width"), slots.names());
+        Assertions.assertEquals(1, slots.size());
+        Assertions.assertTrue(slots.contains("width"));
     }
 
     @Test
@@ -27,9 +24,9 @@ class TypedSlotMapTest {
         TypedSlotMap slots = new TypedSlotMap();
         slots.set("width", TypeRef.of(Integer.class), 1920);
 
-        assertThrows(IllegalArgumentException.class,
+        Assertions.assertThrows(IllegalArgumentException.class,
                 () -> slots.set("width", TypeRef.of(String.class), "wide"));
-        assertThrows(IllegalArgumentException.class,
+        Assertions.assertThrows(IllegalArgumentException.class,
                 () -> slots.get("width", TypeRef.of(String.class)));
     }
 
@@ -39,9 +36,9 @@ class TypedSlotMapTest {
 
         slots.setAndLock("name", TypeRef.of(String.class), "first");
 
-        assertEquals(Slot.Status.LOCKED,
+        Assertions.assertEquals(Slot.Status.LOCKED,
                 slots.get("name", TypeRef.of(String.class)).status());
-        assertThrows(IllegalStateException.class,
+        Assertions.assertThrows(IllegalStateException.class,
                 () -> slots.set("name", TypeRef.of(String.class), "second"));
     }
 }

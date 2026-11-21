@@ -22,7 +22,7 @@ public abstract class TypeRef<T> implements Serializable {
     private final String typeName;
 
     protected TypeRef() {
-        this.typeName = captureTypeName(getClass());
+        this.typeName = TypeRef.captureTypeName(this.getClass());
     }
 
     private TypeRef(String typeName) {
@@ -34,23 +34,23 @@ public abstract class TypeRef<T> implements Serializable {
     }
 
     public final String typeName() {
-        return typeName;
+        return this.typeName;
     }
 
     @Override
     public final boolean equals(Object obj) {
         return obj instanceof TypeRef<?> other
-                && typeName.equals(other.typeName);
+                && this.typeName.equals(other.typeName);
     }
 
     @Override
     public final int hashCode() {
-        return typeName.hashCode();
+        return this.typeName.hashCode();
     }
 
     @Override
     public final String toString() {
-        return typeName;
+        return this.typeName;
     }
 
     private static String captureTypeName(Class<?> owner) {
@@ -69,7 +69,7 @@ public abstract class TypeRef<T> implements Serializable {
     }
 
     protected final Object writeReplace() {
-        return new SerializedForm(typeName);
+        return new SerializedForm(this.typeName);
     }
 
     private static final class ClassTypeRef<T> extends TypeRef<T> {
@@ -98,7 +98,7 @@ public abstract class TypeRef<T> implements Serializable {
         }
 
         private Object readResolve() {
-            return new SerializedTypeRef<>(typeName);
+            return new SerializedTypeRef<>(this.typeName);
         }
     }
 }
