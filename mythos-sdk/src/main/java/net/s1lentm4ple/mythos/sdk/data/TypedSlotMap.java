@@ -19,6 +19,21 @@ public final class TypedSlotMap implements Serializable {
 
     private final Map<String, TypedSlot<?>> entries = new ConcurrentHashMap<>();
 
+    /**
+     * Returns the typed slot bound to {@code name}, or {@code null} when the
+     * name is absent.
+     *
+     * <p>A non-null result means {@code name} exists. Its value may still be
+     * {@code null}; use {@link Slot#status()} or {@link Slot#isNull()} to
+     * distinguish an existing {@code null} value from a missing name.</p>
+     *
+     * @param name slot name
+     * @param type expected value type
+     * @param <T> value type
+     * @return the slot for {@code name}, or {@code null} if the name is absent
+     * @throws NullPointerException if {@code name} or {@code type} is {@code null}
+     * @throws IllegalArgumentException if the stored type differs from {@code type}
+     */
     public <T> Slot<T> get(String name, TypeRef<T> type) {
         TypedSlot<?> entry = this.entries.get(TypedSlotMap.requireName(name));
         Objects.requireNonNull(type, "type");

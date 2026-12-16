@@ -1,0 +1,39 @@
+package net.s1lentm4ple.mythos.sdk.file;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
+/**
+ * Immutable, source-level expectation used to verify a refer against the
+ * content it is expected to serve.
+ */
+@Getter
+@EqualsAndHashCode
+public final class ContentAssertion implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private final Long size;
+    private final String digest;
+    private final String version;
+
+    public ContentAssertion(Long size, String digest, String version) {
+        this.size = size;
+        this.digest = normalize(digest);
+        this.version = normalize(version);
+        if (this.size == null && this.digest == null && this.version == null) {
+            throw new IllegalArgumentException(
+                    "content assertion requires at least one of size, digest, version");
+        }
+        if (this.size != null && this.size < 0) {
+            throw new IllegalArgumentException("size must be non-negative");
+        }
+    }
+
+    private static String normalize(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+}
