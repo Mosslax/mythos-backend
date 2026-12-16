@@ -43,25 +43,29 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
 
 #### 1.1.X. 设计决策
 
-- **D-1 纯数据类**
+- **\[D-1\] 纯数据类**
   - 结论：`FileHandle`、`FileRecord`、`Refer` 的构造不依赖任何服务或解析组件。
   - 影响：SDK 类型可独立构造和测试，解析逻辑留在 runtime。
 
-- **D-2 可序列化**
+- **\[D-2\] 可序列化**
   - 结论：`FileHandle`、`FileRecord` 可序列化以便跨进程传输。
   - 影响：数据对象内不引入不可序列化的运行时引用。
 
-- **D-3 Refer 由框架托管**
+- **\[D-3\] Refer 由框架托管**
   - 结论：`FileHandle` 不持有 refer；refer 由框架以 `contentId` 聚合为 `FileRecord`；多 refer 之间不做强一致保证。
   - 影响：`getRefers()` 通过 `FileAccess` 向框架查询。
 
-- **D-4 调用方契约**
+- **\[D-4\] 调用方契约**
   - 结论：以 `handle.getContent()` / `handle.getRefers()` 获取内容，无 `loader.load(handle)`；默认隐藏解析路径，同时允许显式查看。
   - 影响：`FileHandle` 方法委托 `FileAccess` SPI，SDK 不包含解析逻辑。
 
-- **D-5 contentId 可变**
+- **\[D-5\] contentId 可变**
   - 结论：`FileHandle.contentId` 非 final，允许 provisional -> canonical 就地转正；句柄不实现 `equals/hashCode`。
   - 影响：身份比较显式比较 contentId；句柄不作为哈希集合 key。
+
+- **\[D-6\] FileRecord 更新方式**
+  - 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变有序列表；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
+  - 影响：已持有旧 `FileRecord` 或 refer 快照的调用方不受后续更新影响；`observedMetadata` 可在原位累积实测事实；provisional -> canonical 通过更换 `contentId` 键并替换记录实现，不修改既有 `FileRecord.contentId` 字段。
 
 
 
