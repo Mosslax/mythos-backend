@@ -2,6 +2,8 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.io.InputStream;
+import java.util.List;
 import java.util.Objects;
 
 import lombok.EqualsAndHashCode;
@@ -26,6 +28,16 @@ public final class FileHandle implements Serializable {
     public FileHandle(String contentId, Metadata declaredMetadata) {
         this.contentId = requireContentId(contentId);
         this.declaredMetadata = Objects.requireNonNull(declaredMetadata, "declaredMetadata");
+    }
+
+    public InputStream getContent() {
+        return Objects.requireNonNull(
+                FileAccessHolder.get().getContent(this.contentId),
+                "FileAccess returned null content");
+    }
+
+    public List<Refer> getRefers() {
+        return List.copyOf(FileAccessHolder.get().getRefers(this.contentId));
     }
 
     private static String requireContentId(String contentId) {
