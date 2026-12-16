@@ -15,6 +15,7 @@ class FileRecordStoreTest {
 
     @Test
     void registryStoresReplacesAndRemovesRecords() {
+        // 期望：putIfAbsent 仅首次成功，put 覆盖旧记录，remove 返回并删除旧记录。
         InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
         FileRecord first = new FileRecord("provisional:one");
 
@@ -35,6 +36,7 @@ class FileRecordStoreTest {
 
     @Test
     void repositoryAddsAndRemovesRefersByCopyOnWrite() {
+        // 期望：增删 refer 都生成新的 FileRecord，旧的 FileRecord 和旧快照保持不变。
         InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
         FileRecordRepository repository = new FileRecordRepository(registry);
         Refer memory = new Refer(ReferType.MEMORY, "memory:one");
@@ -60,6 +62,7 @@ class FileRecordStoreTest {
 
     @Test
     void observeMergesLockedObservations() {
+        // 期望：锁定的观测值批量写入 observedMetadata；同一字段再次写入不同值会失败。
         InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
         FileRecordRepository repository = new FileRecordRepository(registry);
         registry.put(new FileRecord("provisional:one"));
@@ -81,6 +84,7 @@ class FileRecordStoreTest {
 
     @Test
     void observeRejectsConflictingBatchWithoutPartialWrite() {
+        // 期望：批量观测中任一锁定字段冲突时整批不写入，fresh 字段不残留。
         InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
         FileRecordRepository repository = new FileRecordRepository(registry);
         FileRecord record = new FileRecord(

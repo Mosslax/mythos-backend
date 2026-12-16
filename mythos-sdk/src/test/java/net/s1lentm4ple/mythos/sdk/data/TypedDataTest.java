@@ -82,6 +82,7 @@ class TypedDataTest {
 
     @Test
     void updateMergesSetAndLockedEntries() {
+        // 期望：SET 来源覆盖为 SET，LOCKED 来源复制为 LOCKED，已有 SET 可被覆盖。
         TypedSlotMap target = new TypedSlotMap();
         target.set("existing", TypeRef.of(Integer.class), 1);
 
@@ -106,6 +107,7 @@ class TypedDataTest {
 
     @Test
     void updateRejectsLockedConflictWithoutPartialWrite() {
+        // 期望：目标已锁定字段值不同时整批失败，其他新字段不能部分写入。
         TypedSlotMap target = new TypedSlotMap();
         target.setAndLock("fixed", TypeRef.of(String.class), "old");
 

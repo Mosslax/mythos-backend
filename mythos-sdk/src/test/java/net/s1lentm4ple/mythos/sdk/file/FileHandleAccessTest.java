@@ -39,6 +39,7 @@ class FileHandleAccessTest {
 
     @Test
     void delegatesContentAndRefers() {
+        // 期望：FileHandle 不解析内容，只委托 FileAccess，且 getRefers 返回不可变快照。
         FileHandle handle = new FileHandle("sha256:abc:1");
         InputStream content = new ByteArrayInputStream(new byte[]{1});
         List<Refer> refers = List.of(new Refer(ReferType.URL, "https://example.test/a"));

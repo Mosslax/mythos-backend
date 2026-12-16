@@ -48,6 +48,7 @@ class ReferTest {
 
     @Test
     void assertionNormalizesBlankFields() {
+        // 期望：空白 digest/version 归一化为 null，size 保持不变。
         ContentAssertion assertion = new ContentAssertion(4L, "  ", "  ");
 
         Assertions.assertNull(assertion.getDigest());

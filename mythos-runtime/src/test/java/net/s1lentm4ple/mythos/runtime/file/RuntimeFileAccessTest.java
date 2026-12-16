@@ -27,6 +27,7 @@ class RuntimeFileAccessTest {
 
     @Test
     void delegatesRefersAsImmutableSnapshot() {
+        // 期望：getRefers 从注册表读取当前记录，并返回不可修改的 refer 快照。
         List<Refer> refs = List.of(new Refer(ReferType.MEMORY, "memory:test"));
         FileRecord record = new FileRecord(
                 "provisional:content",

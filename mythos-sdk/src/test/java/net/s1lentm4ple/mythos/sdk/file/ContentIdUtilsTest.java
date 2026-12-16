@@ -7,6 +7,7 @@ class ContentIdUtilsTest {
 
     @Test
     void buildsCanonicalId() {
+        // 期望：digest 统一为小写，并拼成 sha256:<digest>:<size>。
         String digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
         Assertions.assertEquals(
