@@ -59,9 +59,9 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
   - 结论：以 `handle.getContent()` / `handle.getRefers()` 获取内容，无 `loader.load(handle)`；默认隐藏解析路径，同时允许显式查看。
   - 影响：`FileHandle` 方法委托 `FileAccess` SPI，SDK 不包含解析逻辑。
 
-- **\[D-5\] contentId 可变**
-  - 结论：`FileHandle.contentId` 非 final，允许 provisional -> canonical 就地转正；句柄不实现 `equals/hashCode`。
-  - 影响：身份比较显式比较 contentId；句柄不作为哈希集合 key。
+- **\[D-5\] contentId 可变性**
+  - 结论：`FileHandle.contentId` 可变，允许 provisional -> canonical 就地转正；`FileRecord.contentId` 不可变，只能为 canonical。句柄不实现 `equals/hashCode`，记录以 `contentId` 实现 `equals/hashCode`。
+  - 影响：句柄身份需显式比较 `contentId`，不作为哈希集合 key；记录可作为以 `contentId` 为键的稳定标识，其 refs 与 `observedMetadata` 的更新通过替换记录实现。
 
 - **\[D-6\] FileRecord 更新方式**
   - 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变有序列表；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
