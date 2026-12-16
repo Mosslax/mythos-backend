@@ -79,4 +79,44 @@ class TypedDataTest {
         Assertions.assertThrows(IllegalStateException.class,
                 () -> slots.set("name", TypeRef.of(String.class), "second"));
     }
+
+    @Test
+    void updateMergesSetAndLockedEntries() {
+        TypedSlotMap target = new TypedSlotMap();
+        target.set("existing", TypeRef.of(Integer.class), 1);
+
+        TypedSlotMap source = new TypedSlotMap();
+        source.set("newSet", TypeRef.of(String.class), "value");
+        source.setAndLock("newLocked", TypeRef.of(Long.class), 42L);
+        source.set("existing", TypeRef.of(Integer.class), 2);
+
+        target.update(source);
+
+        Assertions.assertEquals("value",
+                target.get("newSet", TypeRef.of(String.class)).get());
+        Assertions.assertEquals(Slot.Status.SET,
+                target.get("newSet", TypeRef.of(String.class)).status());
+        Assertions.assertEquals(42L,
+                target.get("newLocked", TypeRef.of(Long.class)).get());
+        Assertions.assertEquals(Slot.Status.LOCKED,
+                target.get("newLocked", TypeRef.of(Long.class)).status());
+        Assertions.assertEquals(2,
+                target.get("existing", TypeRef.of(Integer.class)).get());
+    }
+
+    @Test
+    void updateRejectsLockedConflictWithoutPartialWrite() {
+        TypedSlotMap target = new TypedSlotMap();
+        target.setAndLock("fixed", TypeRef.of(String.class), "old");
+
+        TypedSlotMap source = new TypedSlotMap();
+        source.set("fresh", TypeRef.of(Integer.class), 7);
+        source.set("fixed", TypeRef.of(String.class), "new");
+
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> target.update(source));
+        Assertions.assertFalse(target.contains("fresh"));
+        Assertions.assertEquals("old",
+                target.get("fixed", TypeRef.of(String.class)).get());
+    }
 }

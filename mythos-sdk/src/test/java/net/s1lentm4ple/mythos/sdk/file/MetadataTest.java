@@ -19,4 +19,25 @@ class MetadataTest {
         Assertions.assertEquals(1, metadata.size());
         Assertions.assertTrue(metadata.contains("width"));
     }
+
+    @Test
+    void supportsFluentWrites() {
+        Metadata metadata = new Metadata();
+
+        Assertions.assertSame(metadata,
+                metadata.set("width", TypeRef.of(Integer.class), 1920));
+        Assertions.assertSame(metadata,
+                metadata.setAndLock("name", TypeRef.of(String.class), "mythos"));
+    }
+
+    @Test
+    void supportsFluentUpdate() {
+        Metadata target = new Metadata();
+        Metadata source = new Metadata()
+                .set("size", TypeRef.of(Long.class), 1024L);
+
+        Assertions.assertSame(target, target.update(source));
+        Assertions.assertEquals(1024L,
+                target.get("size", TypeRef.of(Long.class)).get());
+    }
 }

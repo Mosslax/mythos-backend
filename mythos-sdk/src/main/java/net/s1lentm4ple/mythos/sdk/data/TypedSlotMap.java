@@ -50,11 +50,83 @@ public final class TypedSlotMap implements Serializable {
     }
 
     public <T> void set(String name, TypeRef<T> type, T value) {
-        this.slotForWrite(name, type).set(value);
+        synchronized (this) {
+            this.slotForWrite(name, type).set(value);
+        }
     }
 
     public <T> void setAndLock(String name, TypeRef<T> type, T value) {
-        this.slotForWrite(name, type).setAndLock(value);
+        synchronized (this) {
+            this.slotForWrite(name, type).setAndLock(value);
+        }
+    }
+
+    /**
+     * Merges entries from {@code other} into this map in one atomic write.
+     *
+     * <p>{@code SET} entries are copied as {@code SET}. {@code LOCKED} entries
+     * are copied as {@code LOCKED}. Existing locked entries are only accepted
+     * when the values are equal; otherwise the whole update is rejected before
+     * any entry is modified.</p>
+     *
+     * @param other source entries
+     * @throws NullPointerException if {@code other} is {@code null}
+     * @throws IllegalArgumentException if a source type differs from this map
+     * @throws IllegalStateException if an existing locked value would change
+     */
+    public void update(TypedSlotMap other) {
+        Objects.requireNonNull(other, "other");
+        if (other == this) {
+            return;
+        }
+
+        synchronized (this) {
+            for (Map.Entry<String, TypedSlot<?>> sourceEntry : other.entries.entrySet()) {
+                TypedSlot<?> source = sourceEntry.getValue();
+                if (source.slot().status() == Slot.Status.UNSET) {
+                    continue;
+                }
+
+                TypedSlot<?> target = this.entries.get(sourceEntry.getKey());
+                if (target == null) {
+                    continue;
+                }
+                if (!target.type().equals(source.type())) {
+                    throw TypedSlotMap.typeMismatch(
+                            sourceEntry.getKey(),
+                            target.type(),
+                            source.type());
+                }
+                if (target.slot().status() == Slot.Status.LOCKED
+                        && !Objects.equals(target.slot().get(), source.slot().get())) {
+                    throw new IllegalStateException(
+                            "cannot update locked field '"
+                                    + sourceEntry.getKey()
+                                    + "' with a different value");
+                }
+            }
+
+            for (Map.Entry<String, TypedSlot<?>> sourceEntry : other.entries.entrySet()) {
+                TypedSlot<?> source = sourceEntry.getValue();
+                if (source.slot().status() == Slot.Status.UNSET) {
+                    continue;
+                }
+
+                String name = sourceEntry.getKey();
+                TypedSlot<?> target = this.entries.get(name);
+                if (target == null) {
+                    this.entries.put(name, TypedSlotMap.copySlot(source));
+                    continue;
+                }
+
+                Object value = source.slot().get();
+                if (source.slot().isLocked()) {
+                    TypedSlotMap.setTargetAndLock(target, value);
+                } else if (target.slot().status() != Slot.Status.LOCKED) {
+                    TypedSlotMap.setTarget(target, value);
+                }
+            }
+        }
     }
 
     public boolean contains(String name) {
@@ -86,6 +158,27 @@ public final class TypedSlotMap implements Serializable {
         @SuppressWarnings("unchecked")
         Slot<T> slot = (Slot<T>) entry.slot();
         return slot;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static TypedSlot<?> copySlot(TypedSlot<?> source) {
+        TypedSlot copy = TypedSlot.of(
+                (TypeRef) source.type(),
+                (Object) source.slot().get());
+        if (source.slot().isLocked()) {
+            copy.slot().lock();
+        }
+        return copy;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void setTarget(TypedSlot<?> target, Object value) {
+        ((Slot) target.slot()).set(value);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void setTargetAndLock(TypedSlot<?> target, Object value) {
+        ((Slot) target.slot()).setAndLock(value);
     }
 
     private static String requireName(String name) {

@@ -2,6 +2,7 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.Set;
 
 import net.s1lentm4ple.mythos.sdk.data.Slot;
@@ -21,12 +22,19 @@ public class Metadata implements Serializable {
         return this.values.get(name, type);
     }
 
-    public <T> void set(String name, TypeRef<T> type, T value) {
+    public <T> Metadata set(String name, TypeRef<T> type, T value) {
         this.values.set(name, type, value);
+        return this;
     }
 
-    public <T> void setAndLock(String name, TypeRef<T> type, T value) {
+    public <T> Metadata setAndLock(String name, TypeRef<T> type, T value) {
         this.values.setAndLock(name, type, value);
+        return this;
+    }
+
+    public Metadata update(Metadata other) {
+        this.values.update(Objects.requireNonNull(other, "other").values);
+        return this;
     }
 
     public boolean contains(String name) {
