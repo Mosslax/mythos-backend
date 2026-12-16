@@ -6,19 +6,17 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 /**
  * A lightweight, serializable handle to a file identified by {@code contentId}.
  */
 @Getter
-@EqualsAndHashCode(of = "contentId")
 public final class FileHandle implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final String contentId;
+    private volatile String contentId;
     private final Metadata declaredMetadata;
 
     public FileHandle(String contentId) {
@@ -38,6 +36,14 @@ public final class FileHandle implements Serializable {
 
     public List<Refer> getRefers() {
         return List.copyOf(FileAccessHolder.get().getRefers(this.contentId));
+    }
+
+    /**
+     * Replaces this handle's identity. Intended for the framework when a
+     * provisional id is upgraded to a canonical id.
+     */
+    public void setContentId(String contentId) {
+        this.contentId = requireContentId(contentId);
     }
 
     private static String requireContentId(String contentId) {
