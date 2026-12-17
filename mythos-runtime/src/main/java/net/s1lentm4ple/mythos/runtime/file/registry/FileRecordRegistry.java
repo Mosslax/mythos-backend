@@ -1,4 +1,4 @@
-package net.s1lentm4ple.mythos.runtime.file;
+package net.s1lentm4ple.mythos.runtime.file.registry;
 
 import net.s1lentm4ple.mythos.sdk.file.FileRecord;
 

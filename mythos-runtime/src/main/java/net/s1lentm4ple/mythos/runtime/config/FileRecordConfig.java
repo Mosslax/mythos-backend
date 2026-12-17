@@ -1,8 +1,8 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
-import net.s1lentm4ple.mythos.runtime.file.FileRecordRegistry;
-import net.s1lentm4ple.mythos.runtime.file.FileRecordRepository;
-import net.s1lentm4ple.mythos.runtime.file.InMemoryFileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRepository;
+import net.s1lentm4ple.mythos.runtime.file.registry.InMemoryFileRecordRegistry;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

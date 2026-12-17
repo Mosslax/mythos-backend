@@ -1,8 +1,8 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
-import net.s1lentm4ple.mythos.runtime.file.ContentResolverDispatcher;
-import net.s1lentm4ple.mythos.runtime.file.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.RuntimeFileAccess;
+import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.sdk.file.FileAccessHolder;
 
 import org.springframework.beans.factory.DisposableBean;

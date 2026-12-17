@@ -1,4 +1,4 @@
-package net.s1lentm4ple.mythos.runtime.file;
+package net.s1lentm4ple.mythos.runtime.file.registry;
 
 import java.util.List;
 import java.util.stream.IntStream;
