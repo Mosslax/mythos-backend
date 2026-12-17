@@ -1,6 +1,7 @@
 package net.s1lentm4ple.mythos.runtime.file;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
 import net.s1lentm4ple.mythos.sdk.file.FileRecord;
@@ -107,5 +108,43 @@ class FileRecordStoreTest {
         Assertions.assertFalse(observed.contains("fresh"));
         Assertions.assertEquals("old",
                 observed.get("fixed", TypeRef.of(String.class)).get());
+    }
+
+    @Test
+    void addRefersPreservesConcurrentUpdates() {
+        // 期望：并发追加时每个 refer 都保留，不因读改写竞争而丢失。
+        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
+        FileRecordRepository repository = new FileRecordRepository(registry);
+        registry.put(new FileRecord("provisional:one"));
+
+        IntStream.range(0, 1_000).parallel()
+                .forEach(i -> repository.addRefers(
+                        "provisional:one",
+                        List.of(new Refer(ReferType.MEMORY, "memory:" + i))));
+
+        Assertions.assertEquals(1_000,
+                registry.get("provisional:one").getRefs().size());
+    }
+
+    @Test
+    void removeRefersPreservesConcurrentUpdates() {
+        // 期望：并发删除时每次删除都生效，不因读改写竞争而覆盖其他删除。
+        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
+        FileRecordRepository repository = new FileRecordRepository(registry);
+        List<Refer> initial = IntStream.range(0, 1_000)
+                .mapToObj(i -> new Refer(ReferType.MEMORY, "memory:" + i))
+                .toList();
+        registry.put(new FileRecord(
+                "provisional:one",
+                initial,
+                new Metadata()));
+
+        IntStream.range(0, 1_000).parallel()
+                .forEach(i -> repository.removeRefers(
+                        "provisional:one",
+                        List.of(new Refer(ReferType.MEMORY, "memory:" + i))));
+
+        Assertions.assertTrue(
+                registry.get("provisional:one").getRefs().isEmpty());
     }
 }

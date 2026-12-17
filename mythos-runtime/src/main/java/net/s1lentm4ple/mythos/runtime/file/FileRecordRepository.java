@@ -17,7 +17,7 @@ public final class FileRecordRepository {
         this.recordRegistry = Objects.requireNonNull(recordRegistry, "recordRegistry");
     }
 
-    public void addRefers(String contentId, Collection<Refer> refers) {
+    public synchronized void addRefers(String contentId, Collection<Refer> refers) {
         List<Refer> additions = List.copyOf(Objects.requireNonNull(refers, "refers"));
         FileRecord current = this.requireRecord(contentId);
         if (additions.isEmpty()) {
@@ -36,7 +36,7 @@ public final class FileRecordRepository {
                 current.getObservedMetadata()));
     }
 
-    public void removeRefers(String contentId, Collection<Refer> refers) {
+    public synchronized void removeRefers(String contentId, Collection<Refer> refers) {
         List<Refer> removals = List.copyOf(Objects.requireNonNull(refers, "refers"));
         FileRecord current = this.requireRecord(contentId);
         if (removals.isEmpty()) {
