@@ -2,7 +2,6 @@ package net.s1lentm4ple.mythos.runtime.config;
 
 import net.s1lentm4ple.mythos.runtime.file.RuntimeFileAccess;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
 import net.s1lentm4ple.mythos.sdk.file.FileAccessHolder;
 
 import org.junit.jupiter.api.AfterEach;

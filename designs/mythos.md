@@ -77,7 +77,7 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
 
 runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessHolder`。它只负责以 `contentId` 为入口转交请求，不包含具体解析逻辑。
 
-#### 1.2.2. 注册表与仓储
+#### 1.2.2. 注册表
 
 `FileRecordRegistry` 以 `contentId` 为键保存 `FileRecord`，并负责其变更：
 - 提供 `get`、`put`、`putIfAbsent`、`remove`，底层使用 `ConcurrentHashMap`。
