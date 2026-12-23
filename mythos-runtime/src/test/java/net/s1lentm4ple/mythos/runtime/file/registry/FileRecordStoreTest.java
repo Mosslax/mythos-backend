@@ -1,6 +1,7 @@
 package net.s1lentm4ple.mythos.runtime.file.registry;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
@@ -17,7 +18,7 @@ class FileRecordStoreTest {
     @Test
     void registryStoresReplacesAndRemovesRecords() {
         // 期望：putIfAbsent 仅首次成功，put 覆盖旧记录，remove 返回并删除旧记录。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
+        FileRecordRegistry registry = new FileRecordRegistry();
         FileRecord first = new FileRecord("provisional:one");
 
         Assertions.assertTrue(registry.putIfAbsent(first));
@@ -36,10 +37,9 @@ class FileRecordStoreTest {
     }
 
     @Test
-    void repositoryAddsAndRemovesRefersByCopyOnWrite() {
+    void registryAddsAndRemovesRefersByCopyOnWrite() {
         // 期望：增删 refer 都生成新的 FileRecord，旧的 FileRecord 和旧快照保持不变。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
-        FileRecordRepository repository = new FileRecordRepository(registry);
+        FileRecordRegistry registry = new FileRecordRegistry();
         Refer memory = new Refer(ReferType.MEMORY, "memory:one");
         FileRecord original = new FileRecord(
                 "provisional:one",
@@ -48,30 +48,29 @@ class FileRecordStoreTest {
         registry.put(original);
 
         Refer url = new Refer(ReferType.URL, "https://example.test/a");
-        repository.addRefers("provisional:one", List.of(url, memory));
+        registry.addRefers("provisional:one", List.of(url, memory));
 
         FileRecord withUrl = registry.get("provisional:one");
         Assertions.assertNotSame(original, withUrl);
-        Assertions.assertEquals(List.of(memory, url), withUrl.getRefs());
+        Assertions.assertEquals(Set.of(memory, url), withUrl.getRefs());
 
-        repository.removeRefers("provisional:one", List.of(memory));
+        registry.removeRefers("provisional:one", List.of(memory));
 
         FileRecord withoutMemory = registry.get("provisional:one");
-        Assertions.assertEquals(List.of(url), withoutMemory.getRefs());
-        Assertions.assertEquals(List.of(memory), original.getRefs());
+        Assertions.assertEquals(Set.of(url), withoutMemory.getRefs());
+        Assertions.assertEquals(Set.of(memory), original.getRefs());
     }
 
     @Test
     void observeMergesLockedObservations() {
         // 期望：锁定的观测值批量写入 observedMetadata；同一字段再次写入不同值会失败。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
-        FileRecordRepository repository = new FileRecordRepository(registry);
+        FileRecordRegistry registry = new FileRecordRegistry();
         registry.put(new FileRecord("provisional:one"));
 
         Metadata observations = new Metadata()
                 .setAndLock("size", TypeRef.of(Long.class), 1024L)
                 .setAndLock("digest", TypeRef.of(String.class), "abc");
-        repository.observe("provisional:one", observations);
+        registry.observe("provisional:one", observations);
 
         Metadata observed = registry.get("provisional:one").getObservedMetadata();
         Assertions.assertEquals(1024L,
@@ -79,15 +78,14 @@ class FileRecordStoreTest {
         Assertions.assertEquals("abc",
                 observed.get("digest", TypeRef.of(String.class)).get());
         Assertions.assertThrows(IllegalStateException.class,
-                () -> repository.observe("provisional:one", new Metadata()
+                () -> registry.observe("provisional:one", new Metadata()
                         .setAndLock("size", TypeRef.of(Long.class), 2048L)));
     }
 
     @Test
     void observeRejectsConflictingBatchWithoutPartialWrite() {
         // 期望：批量观测中任一锁定字段冲突时整批不写入，fresh 字段不残留。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
-        FileRecordRepository repository = new FileRecordRepository(registry);
+        FileRecordRegistry registry = new FileRecordRegistry();
         FileRecord record = new FileRecord(
                 "provisional:one",
                 List.of(),
@@ -102,7 +100,7 @@ class FileRecordStoreTest {
                 .setAndLock("fixed", TypeRef.of(String.class), "new");
 
         Assertions.assertThrows(IllegalStateException.class,
-                () -> repository.observe("provisional:one", observations));
+                () -> registry.observe("provisional:one", observations));
 
         Metadata observed = registry.get("provisional:one").getObservedMetadata();
         Assertions.assertFalse(observed.contains("fresh"));
@@ -113,12 +111,11 @@ class FileRecordStoreTest {
     @Test
     void addRefersPreservesConcurrentUpdates() {
         // 期望：并发追加时每个 refer 都保留，不因读改写竞争而丢失。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
-        FileRecordRepository repository = new FileRecordRepository(registry);
+        FileRecordRegistry registry = new FileRecordRegistry();
         registry.put(new FileRecord("provisional:one"));
 
         IntStream.range(0, 1_000).parallel()
-                .forEach(i -> repository.addRefers(
+                .forEach(i -> registry.addRefers(
                         "provisional:one",
                         List.of(new Refer(ReferType.MEMORY, "memory:" + i))));
 
@@ -129,8 +126,7 @@ class FileRecordStoreTest {
     @Test
     void removeRefersPreservesConcurrentUpdates() {
         // 期望：并发删除时每次删除都生效，不因读改写竞争而覆盖其他删除。
-        InMemoryFileRecordRegistry registry = new InMemoryFileRecordRegistry();
-        FileRecordRepository repository = new FileRecordRepository(registry);
+        FileRecordRegistry registry = new FileRecordRegistry();
         List<Refer> initial = IntStream.range(0, 1_000)
                 .mapToObj(i -> new Refer(ReferType.MEMORY, "memory:" + i))
                 .toList();
@@ -140,7 +136,7 @@ class FileRecordStoreTest {
                 new Metadata()));
 
         IntStream.range(0, 1_000).parallel()
-                .forEach(i -> repository.removeRefers(
+                .forEach(i -> registry.removeRefers(
                         "provisional:one",
                         List.of(new Refer(ReferType.MEMORY, "memory:" + i))));
 

@@ -3,8 +3,8 @@ package net.s1lentm4ple.mythos.sdk.file;
 import java.io.Serial;
 import java.io.Serializable;
 import java.io.InputStream;
-import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import lombok.Getter;
 
@@ -34,8 +34,8 @@ public final class FileHandle implements Serializable {
                 "FileAccess returned null content");
     }
 
-    public List<Refer> getRefers() {
-        return List.copyOf(FileAccessHolder.get().getRefers(this.contentId));
+    public Set<Refer> getRefers() {
+        return Set.copyOf(FileAccessHolder.get().getRefers(this.contentId));
     }
 
     /**

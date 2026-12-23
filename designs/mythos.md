@@ -29,7 +29,7 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
 框架按 `contentId` 聚合的记录。包含如下字段：
 
 - `contentId`：聚合记录的身份，canonical，不可变。
-- `refs`：该 `contentId` 下 refer 的有序并集，不可变。
+- `refs`：该 `contentId` 下 refer 的无序集合，不可变。
 - `observedMetadata`：内容级实测事实，由框架在读取后写入。
 
 #### 1.1.3. Refer
@@ -64,14 +64,32 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
   - 影响：句柄身份需显式比较 `contentId`，不作为哈希集合 key；记录可作为以 `contentId` 为键的稳定标识，其 refs 与 `observedMetadata` 的更新通过替换记录实现。
 
 - **\[D-6\] FileRecord 更新方式**
-  - 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变有序列表；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
+  - 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变无序集合；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
   - 影响：已持有旧 `FileRecord` 或 refer 快照的调用方不受后续更新影响；`observedMetadata` 可在原位累积实测事实；provisional -> canonical 通过更换 `contentId` 键并替换记录实现，不修改既有 `FileRecord.contentId` 字段。
 
 
 
 ### 1.2. 底层实现
 
-***TBA***
+`FileHandle.getContent()` / `getRefers()` 委托 `FileAccess`。`FileAccess` 按 `contentId` 从注册表取得 `FileRecord`，再通过解析机制从 `refs` 打开二进制流。
+
+#### 1.2.1. FileAccess
+
+runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessHolder`。它只负责以 `contentId` 为入口转交请求，不包含具体解析逻辑。
+
+#### 1.2.2. 注册表与仓储
+
+`FileRecordRegistry` 以 `contentId` 为键保存 `FileRecord`，并负责其变更：
+- 提供 `get`、`put`、`putIfAbsent`、`remove`，底层使用 `ConcurrentHashMap`。
+- `addRefers`、`removeRefers` 采用 copy-on-write，保持 refs 无序且不可变。
+- `observe` 通过 `observedMetadata.update` 批量写入实测事实，每个键仅一次写入。
+- 写路径串行化，避免并发读改写丢失更新。
+
+#### 1.2.3. 解析机制
+
+`ContentResolverDispatcher` 从 `FileRecord.refs` 选择可解析的 refer，交给对应的 `ReferResolver` 打开内容。
+
+> 当前提供 `LOCAL_FILE` 和 `MEMORY` 解析器，`URL`、`OBJECT_STORAGE` 作为后续扩展。
 
 ### 1.3. 懒加载机制
 

@@ -2,7 +2,7 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -42,7 +42,7 @@ class FileHandleAccessTest {
         // 期望：FileHandle 不解析内容，只委托 FileAccess，且 getRefers 返回不可变快照。
         FileHandle handle = new FileHandle("sha256:abc:1");
         InputStream content = new ByteArrayInputStream(new byte[]{1});
-        List<Refer> refers = List.of(new Refer(ReferType.URL, "https://example.test/a"));
+        Set<Refer> refers = Set.of(new Refer(ReferType.URL, "https://example.test/a"));
         FileAccessHolder.set(new FileAccess() {
             @Override
             public InputStream getContent(String contentId) {
@@ -50,7 +50,7 @@ class FileHandleAccessTest {
             }
 
             @Override
-            public List<Refer> getRefers(String contentId) {
+            public Set<Refer> getRefers(String contentId) {
                 return refers;
             }
         });

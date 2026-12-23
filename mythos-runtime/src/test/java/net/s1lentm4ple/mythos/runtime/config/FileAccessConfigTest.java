@@ -18,26 +18,7 @@ class FileAccessConfigTest {
 
     @Test
     void registersAndClearsAccess() {
-        FileRecordRegistry registry = new FileRecordRegistry() {
-            @Override
-            public FileRecord get(String contentId) {
-                return null;
-            }
-
-            @Override
-            public void put(FileRecord record) {
-            }
-
-            @Override
-            public boolean putIfAbsent(FileRecord record) {
-                return false;
-            }
-
-            @Override
-            public FileRecord remove(String contentId) {
-                return null;
-            }
-        };
+        FileRecordRegistry registry = new FileRecordRegistry();
         FileAccessConfig config = new FileAccessConfig(
                 registry,
                 record -> null);

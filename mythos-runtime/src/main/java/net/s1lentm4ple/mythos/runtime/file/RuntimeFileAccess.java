@@ -1,8 +1,8 @@
 package net.s1lentm4ple.mythos.runtime.file;
 
 import java.io.InputStream;
-import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
@@ -31,9 +31,9 @@ public final class RuntimeFileAccess implements FileAccess {
     }
 
     @Override
-    public List<Refer> getRefers(String contentId) {
+    public Set<Refer> getRefers(String contentId) {
         FileRecord record = this.requireRecord(contentId);
-        return List.copyOf(record.getRefs());
+        return Set.copyOf(record.getRefs());
     }
 
     private FileRecord requireRecord(String contentId) {

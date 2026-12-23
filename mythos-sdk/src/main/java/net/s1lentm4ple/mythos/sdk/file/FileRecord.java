@@ -2,8 +2,9 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.Set;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -19,16 +20,19 @@ public final class FileRecord implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final String contentId;
-    private final List<Refer> refs;
+    private final Set<Refer> refs;
     private final Metadata observedMetadata;
 
     public FileRecord(String contentId) {
-        this(contentId, List.of(), new Metadata());
+        this(contentId, Set.of(), new Metadata());
     }
 
-    public FileRecord(String contentId, List<Refer> refs, Metadata observedMetadata) {
+    public FileRecord(
+            String contentId,
+            Collection<Refer> refs,
+            Metadata observedMetadata) {
         this.contentId = requireContentId(contentId);
-        this.refs = List.copyOf(Objects.requireNonNull(refs, "refs"));
+        this.refs = Set.copyOf(Objects.requireNonNull(refs, "refs"));
         this.observedMetadata = Objects.requireNonNull(observedMetadata, "observedMetadata");
     }
 

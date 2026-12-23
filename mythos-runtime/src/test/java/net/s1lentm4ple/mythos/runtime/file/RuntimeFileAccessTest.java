@@ -2,7 +2,7 @@ package net.s1lentm4ple.mythos.runtime.file;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.List;
+import java.util.Set;
 
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.file.FileRecord;
@@ -29,7 +29,7 @@ class RuntimeFileAccessTest {
     @Test
     void delegatesRefersAsImmutableSnapshot() {
         // 期望：getRefers 从注册表读取当前记录，并返回不可修改的 refer 快照。
-        List<Refer> refs = List.of(new Refer(ReferType.MEMORY, "memory:test"));
+        Set<Refer> refs = Set.of(new Refer(ReferType.MEMORY, "memory:test"));
         FileRecord record = new FileRecord(
                 "provisional:content",
                 refs,
@@ -38,7 +38,7 @@ class RuntimeFileAccessTest {
                 RuntimeFileAccessTest.registryReturning(record),
                 resolved -> null);
 
-        List<Refer> snapshot = access.getRefers(record.getContentId());
+        Set<Refer> snapshot = access.getRefers(record.getContentId());
 
         Assertions.assertEquals(refs, snapshot);
         Assertions.assertThrows(UnsupportedOperationException.class,
@@ -66,25 +66,10 @@ class RuntimeFileAccessTest {
     }
 
     private static FileRecordRegistry registryReturning(FileRecord record) {
-        return new FileRecordRegistry() {
-            @Override
-            public FileRecord get(String contentId) {
-                return record;
-            }
-
-            @Override
-            public void put(FileRecord record) {
-            }
-
-            @Override
-            public boolean putIfAbsent(FileRecord record) {
-                return false;
-            }
-
-            @Override
-            public FileRecord remove(String contentId) {
-                return null;
-            }
-        };
+        FileRecordRegistry registry = new FileRecordRegistry();
+        if (record != null) {
+            registry.put(record);
+        }
+        return registry;
     }
 }

@@ -1,7 +1,7 @@
 package net.s1lentm4ple.mythos.sdk.file;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class FileRecordTest {
     @Test
     void copiesRefsAndKeepsThemImmutable() {
         // 期望：构造时复制 refs，外部列表后续变化不影响 FileRecord，且 getRefs 返回不可变列表。
-        List<Refer> refs = new ArrayList<>(List.of(
+        Set<Refer> refs = new HashSet<>(Set.of(
                 new Refer(ReferType.URL, "https://example.test/a")));
         FileRecord record = new FileRecord("sha256:abc:1", refs, new Metadata());
 
@@ -34,7 +34,7 @@ class FileRecordTest {
     void equalsByContentId() {
         FileRecord first = new FileRecord("sha256:abc:1");
         FileRecord second = new FileRecord("sha256:abc:1",
-                List.of(new Refer(ReferType.URL, "https://example.test/a")), new Metadata());
+                Set.of(new Refer(ReferType.URL, "https://example.test/a")), new Metadata());
 
         Assertions.assertEquals(first, second);
     }
