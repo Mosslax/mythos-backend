@@ -60,11 +60,11 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
   - 影响：`FileHandle` 方法委托 `FileAccess` SPI，SDK 不包含解析逻辑。
 
 - **\[D-5\] contentId 可变性**
-  - 结论：`FileHandle.contentId` 可变，允许 provisional -> canonical 就地转正；`FileRecord.contentId` 不可变，只能为 canonical。句柄不实现 `equals/hashCode`，记录以 `contentId` 实现 `equals/hashCode`。
+- 结论：`FileHandle.contentId` 可变，允许 provisional -> canonical 就地转正；`FileRecord.contentId` 不可变，只能为 canonical。句柄不实现 `equals()` / `hashCode()`，记录以 `contentId` 实现 `equals()` / `hashCode()`。
   - 影响：句柄身份需显式比较 `contentId`，不作为哈希集合 key；记录可作为以 `contentId` 为键的稳定标识，其 refs 与 `observedMetadata` 的更新通过替换记录实现。
 
 - **\[D-6\] FileRecord 更新方式**
-  - 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变无序集合；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
+- 结论：`FileRecord` 采用 copy-on-write 更新。`refs` 保持不可变无序集合；`observedMetadata` 保持可变容器，其键值默认通过 `setAndLock()` 实现仅一次写入。框架基于当前 `FileRecord` 构造新对象后，将新对象写回注册表替换旧记录。
   - 影响：已持有旧 `FileRecord` 或 refer 快照的调用方不受后续更新影响；`observedMetadata` 可在原位累积实测事实；provisional -> canonical 通过更换 `contentId` 键并替换记录实现，不修改既有 `FileRecord.contentId` 字段。
 
 
@@ -80,9 +80,9 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 #### 1.2.2. 注册表
 
 `FileRecordRegistry` 以 `contentId` 为键保存 `FileRecord`，并负责其变更：
-- 提供 `get`、`put`、`putIfAbsent`、`remove`，底层使用 `ConcurrentHashMap`。
-- `addRefers`、`removeRefers` 采用 copy-on-write，保持 refs 无序且不可变。
-- `observe` 通过 `observedMetadata.update` 批量写入实测事实，每个键仅一次写入。
+- 提供 `get()`、`put()`、`putIfAbsent()`、`remove()`，底层使用 `ConcurrentHashMap`。
+- `addRefers()`、`removeRefers()` 采用 copy-on-write，保持 refs 无序且不可变。
+- `observe()` 通过 `observedMetadata.update()` 批量写入实测事实，每个键仅一次写入。
 - 写路径串行化，避免并发读改写丢失更新。
 
 #### 1.2.3. 解析机制
@@ -90,6 +90,24 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 `ContentResolverDispatcher` 从 `FileRecord.refs` 选择可解析的 refer，交给对应的 `ReferResolver` 打开内容。
 
 > 当前提供 `LOCAL_FILE` 和 `MEMORY` 解析器，`URL`、`OBJECT_STORAGE` 作为后续扩展。
+
+#### 1.2.x. 设计决策
+
+- **\[D-1\] FileRecordRegistry 单一具体类**
+  - 结论：`FileRecordRegistry` 同时负责存储与更新，不拆接口或仓储。
+  - 影响：结构简单；当前仅有内存存储时避免过度抽象。
+
+- **\[D-2\] observedMetadata 批量原子写入**
+  - 结论：一次观测的多个 metadata 键值对通过 `Metadata.update()` 整体写入，全部成功或全部失败。
+  - 影响：调用方不会看到部分观测结果；每个键仍仅一次写入。
+
+- **\[D-3\] ReferResolver 解析抽象**
+  - 结论：解析器实现 `ReferResolver`，以 `supports()` 判断类型，以 `resolve()` 打开内容。
+  - 影响：新增 `URL`、`OBJECT_STORAGE` 解析器时沿用同一接口。
+
+- **\[D-4\] MemoryResolver 大小限制**
+  - 结论：内存内容超过 `maxEntryBytes` 时拒绝存储，不生成 refer。
+  - 影响：超限内容不会进入内存注册表。
 
 ### 1.3. 懒加载机制
 
