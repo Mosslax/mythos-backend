@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.NoSuchElementException;
 
+import net.s1lentm4ple.mythos.runtime.file.MemoryContentStore;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
 import net.s1lentm4ple.mythos.sdk.file.ReferType;
 
@@ -15,8 +16,9 @@ class MemoryResolverTest {
 
     @Test
     void storesAndResolvesMemoryRefer() throws IOException {
-        MemoryResolver resolver = new MemoryResolver(16);
-        Refer refer = resolver.store(
+        MemoryContentStore store = new MemoryContentStore(16);
+        MemoryResolver resolver = new MemoryResolver(store);
+        Refer refer = store.store(
                 "memory:one",
                 "hello".getBytes(StandardCharsets.UTF_8));
 
@@ -31,10 +33,11 @@ class MemoryResolverTest {
 
     @Test
     void rejectsOversizedContentBeforeCreatingRefer() {
-        MemoryResolver resolver = new MemoryResolver(4);
+        MemoryContentStore store = new MemoryContentStore(4);
+        MemoryResolver resolver = new MemoryResolver(store);
 
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> resolver.store(
+                () -> store.store(
                         "memory:large",
                         "12345".getBytes(StandardCharsets.UTF_8)));
         Assertions.assertThrows(NoSuchElementException.class,
@@ -43,16 +46,16 @@ class MemoryResolverTest {
 
     @Test
     void rejectsDuplicateMemoryKey() {
-        MemoryResolver resolver = new MemoryResolver(16);
-        resolver.store("memory:one", new byte[]{1});
+        MemoryContentStore store = new MemoryContentStore(16);
+        store.store("memory:one", new byte[]{1});
 
         Assertions.assertThrows(IllegalStateException.class,
-                () -> resolver.store("memory:one", new byte[]{2}));
+                () -> store.store("memory:one", new byte[]{2}));
     }
 
     @Test
     void rejectsUnsupportedOrMissingRefer() {
-        MemoryResolver resolver = new MemoryResolver(16);
+        MemoryResolver resolver = new MemoryResolver(new MemoryContentStore(16));
         Refer url = new Refer(ReferType.URL, "https://example.test/a");
 
         Assertions.assertFalse(resolver.supports(url));
