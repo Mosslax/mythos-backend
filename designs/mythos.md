@@ -84,6 +84,8 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 - `addRefers()`、`removeRefers()` 采用 copy-on-write，保持 refs 无序且不可变。
 - `observe()` 通过 `observedMetadata.update()` 批量写入实测事实，每个键仅一次写入。
 - 写路径串行化，避免并发读改写丢失更新。
+- 维护 `refer -> contentId` 反向索引，支持按 refer 查找记录和覆盖后清理。
+- 记录 provisional 创建时间，支持 TTL 回收。
 
 #### 1.2.3. 解析机制
 
@@ -91,12 +93,32 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 
 > 当前提供 `LOCAL_FILE` 和 `MEMORY` 解析器，`URL`、`OBJECT_STORAGE` 作为后续扩展。
 
+`MemoryResolver` 和 `MemoryWriter` 共享 `MemoryContentStore`，读写使用同一份内存内容。
+
 #### 1.2.4. 内容实测与转正
 
 `MeasuredInputStream` 在读取时计算 `size` 和 SHA-256 digest，EOF 后交给 `ContentPromoter`：
 - 校验实际使用的 `Refer.assertion`。
 - 将 `size`、`digest` 写入 `observedMetadata`。
 - provisional 时生成 canonical id，替换注册表记录并回写 `FileHandle.contentId`。
+
+#### 1.2.5. 写入与物化
+
+`FileMaterializer` 将输入流测量后写入目标，并返回 canonical `FileHandle`：
+- `WriteRequest` 描述目标，`WritePolicy` 控制目标已存在时失败或覆盖。
+- `ReferWriter` 抽象写入器，当前提供 `LocalFileWriter` 和 `MemoryWriter`。
+- 相同 canonical id 只保留一个 `FileRecord`，后续写入追加 refer。
+- 覆盖时通过反向索引移除旧 refer。
+
+#### 1.2.6. 安全边界
+
+`LocalPathPolicy` 限制本地路径必须位于允许根目录内，并通过 `normalize()` 防止路径穿越。
+
+#### 1.2.7. 生命周期管理
+
+`FileLifecycleManager` 提供：
+- provisional 记录 TTL 回收。
+- 内存总量限制与 LRU 淘汰。
 
 #### 1.2.x. 设计决策
 
@@ -127,6 +149,26 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 - **\[D-7\] assertion 校验范围**
   - 结论：当前仅校验 `size` 与 `digest`。
   - 影响：`version` 留待语义明确后再处理。
+
+- **\[D-8\] 内容去重与覆盖策略**
+  - 结论：按 canonical id 去重；`WritePolicy` 控制 `FAIL_IF_EXISTS` 或 `REPLACE`。
+  - 影响：相同内容合并 refer，覆盖行为由调用方显式选择。
+
+- **\[D-9\] refer 反向索引**
+  - 结论：注册表维护 `refer -> contentId` 映射，覆盖后清理旧 refer。
+  - 影响：refer 与内容映射保持一致。
+
+- **\[D-10\] MemoryContentStore 共享**
+  - 结论：内存解析和写入共享同一存储，执行总量限制和 LRU 淘汰。
+  - 影响：读写一致，内存占用受控。
+
+- **\[D-11\] 本地路径安全**
+  - 结论：本地读写必须通过 `LocalPathPolicy` 校验允许根目录。
+  - 影响：越界路径在 IO 前被拒绝。
+
+- **\[D-12\] 生命周期管理**
+  - 结论：provisional 记录按 TTL 回收，内存内容按 LRU 淘汰。
+  - 影响：避免无效记录和内存内容无限增长。
 
 ## 2. 算子与工作流
 
