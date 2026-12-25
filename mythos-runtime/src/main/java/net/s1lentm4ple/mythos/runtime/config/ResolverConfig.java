@@ -1,5 +1,8 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
+import java.util.List;
+
+import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.runtime.file.resolver.LocalFileResolver;
 import net.s1lentm4ple.mythos.runtime.file.resolver.MemoryResolver;
 
@@ -20,5 +23,13 @@ public class ResolverConfig {
             @Value("${mythos.runtime.file.memory.max-entry-bytes:10485760}")
             long maxEntryBytes) {
         return new MemoryResolver(maxEntryBytes);
+    }
+
+    @Bean
+    public ContentResolverDispatcher contentResolverDispatcher(
+            LocalFileResolver localFileResolver,
+            MemoryResolver memoryResolver) {
+        return new ContentResolverDispatcher(
+                List.of(localFileResolver, memoryResolver));
     }
 }

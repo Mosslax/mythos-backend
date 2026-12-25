@@ -2,9 +2,12 @@ package net.s1lentm4ple.mythos.runtime.file;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Set;
 
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
+import net.s1lentm4ple.mythos.runtime.file.resolver.ReferResolver;
 import net.s1lentm4ple.mythos.sdk.file.FileRecord;
 import net.s1lentm4ple.mythos.sdk.file.Metadata;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
@@ -17,11 +20,14 @@ class RuntimeFileAccessTest {
 
     @Test
     void delegatesContentResolution() {
-        FileRecord record = new FileRecord("provisional:content");
+        FileRecord record = new FileRecord(
+                "provisional:content",
+                Set.of(new Refer(ReferType.MEMORY, "memory:test")),
+                new Metadata());
         InputStream content = new ByteArrayInputStream(new byte[]{1});
         RuntimeFileAccess access = new RuntimeFileAccess(
                 RuntimeFileAccessTest.registryReturning(record),
-                resolved -> content);
+                RuntimeFileAccessTest.dispatcherReturning(content));
 
         Assertions.assertSame(content, access.getContent(record.getContentId()));
     }
@@ -36,7 +42,7 @@ class RuntimeFileAccessTest {
                 new Metadata());
         RuntimeFileAccess access = new RuntimeFileAccess(
                 RuntimeFileAccessTest.registryReturning(record),
-                resolved -> null);
+                new ContentResolverDispatcher(List.of()));
 
         Set<Refer> snapshot = access.getRefers(record.getContentId());
 
@@ -49,7 +55,7 @@ class RuntimeFileAccessTest {
     void rejectsUnknownContentId() {
         RuntimeFileAccess access = new RuntimeFileAccess(
                 RuntimeFileAccessTest.registryReturning(null),
-                resolved -> null);
+                new ContentResolverDispatcher(List.of()));
 
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> access.getContent("provisional:missing"));
@@ -58,7 +64,9 @@ class RuntimeFileAccessTest {
     @Test
     void rejectsNullDependencies() {
         Assertions.assertThrows(NullPointerException.class,
-                () -> new RuntimeFileAccess(null, resolved -> null));
+                () -> new RuntimeFileAccess(
+                        null,
+                        new ContentResolverDispatcher(List.of())));
         Assertions.assertThrows(NullPointerException.class,
                 () -> new RuntimeFileAccess(
                         RuntimeFileAccessTest.registryReturning(null),
@@ -71,5 +79,21 @@ class RuntimeFileAccessTest {
             registry.put(record);
         }
         return registry;
+    }
+
+    private static ContentResolverDispatcher dispatcherReturning(
+            InputStream content) {
+        ReferResolver resolver = new ReferResolver() {
+            @Override
+            public boolean supports(Refer refer) {
+                return true;
+            }
+
+            @Override
+            public InputStream resolve(Refer refer) {
+                return content;
+            }
+        };
+        return new ContentResolverDispatcher(List.of(resolver));
     }
 }

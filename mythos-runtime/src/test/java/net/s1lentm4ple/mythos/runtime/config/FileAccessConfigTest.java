@@ -1,7 +1,10 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
+import java.util.List;
+
 import net.s1lentm4ple.mythos.runtime.file.RuntimeFileAccess;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.sdk.file.FileAccessHolder;
 
 import org.junit.jupiter.api.AfterEach;
@@ -20,7 +23,7 @@ class FileAccessConfigTest {
         FileRecordRegistry registry = new FileRecordRegistry();
         FileAccessConfig config = new FileAccessConfig(
                 registry,
-                record -> null);
+                new ContentResolverDispatcher(List.of()));
 
         config.afterPropertiesSet();
 
