@@ -26,7 +26,7 @@ class ContentResolverDispatcherTest {
         ContentResolverDispatcher dispatcher = new ContentResolverDispatcher(
                 List.of(ContentResolverDispatcherTest.returning(expected)));
 
-        Assertions.assertSame(expected, dispatcher.resolve(record));
+        Assertions.assertSame(expected, dispatcher.resolve(record).content());
     }
 
     @Test
@@ -50,7 +50,7 @@ class ContentResolverDispatcherTest {
         ContentResolverDispatcher dispatcher = new ContentResolverDispatcher(
                 List.of(failing, ContentResolverDispatcherTest.returning(expected)));
 
-        Assertions.assertSame(expected, dispatcher.resolve(record));
+        Assertions.assertSame(expected, dispatcher.resolve(record).content());
     }
 
     @Test

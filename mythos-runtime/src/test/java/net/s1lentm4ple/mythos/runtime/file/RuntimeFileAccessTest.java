@@ -1,6 +1,7 @@
 package net.s1lentm4ple.mythos.runtime.file;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Set;
@@ -8,6 +9,8 @@ import java.util.Set;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ReferResolver;
+import net.s1lentm4ple.mythos.sdk.file.ContentIdUtils;
+import net.s1lentm4ple.mythos.sdk.file.FileHandle;
 import net.s1lentm4ple.mythos.sdk.file.FileRecord;
 import net.s1lentm4ple.mythos.sdk.file.Metadata;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
@@ -19,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class RuntimeFileAccessTest {
 
     @Test
-    void delegatesContentResolution() {
+    void delegatesContentResolution() throws IOException {
         FileRecord record = new FileRecord(
                 "provisional:content",
                 Set.of(new Refer(ReferType.MEMORY, "memory:test")),
@@ -29,7 +32,12 @@ class RuntimeFileAccessTest {
                 RuntimeFileAccessTest.registryReturning(record),
                 RuntimeFileAccessTest.dispatcherReturning(content));
 
-        Assertions.assertSame(content, access.getContent(record.getContentId()));
+        FileHandle handle = new FileHandle(record.getContentId());
+
+        Assertions.assertArrayEquals(
+                new byte[]{1},
+                access.getContent(handle).readAllBytes());
+        Assertions.assertTrue(ContentIdUtils.isCanonical(handle.getContentId()));
     }
 
     @Test
@@ -58,7 +66,7 @@ class RuntimeFileAccessTest {
                 new ContentResolverDispatcher(List.of()));
 
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> access.getContent("provisional:missing"));
+                () -> access.getContent(new FileHandle("provisional:missing")));
     }
 
     @Test

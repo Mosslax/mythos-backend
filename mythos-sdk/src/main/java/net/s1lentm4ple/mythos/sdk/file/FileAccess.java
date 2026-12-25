@@ -8,7 +8,7 @@ import java.util.Set;
  */
 public interface FileAccess {
 
-    InputStream getContent(String contentId);
+    InputStream getContent(FileHandle handle);
 
     Set<Refer> getRefers(String contentId);
 }

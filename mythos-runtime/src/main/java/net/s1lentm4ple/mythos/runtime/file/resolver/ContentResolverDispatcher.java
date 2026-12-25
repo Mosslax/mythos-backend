@@ -16,7 +16,7 @@ public final class ContentResolverDispatcher {
         this.resolvers = List.copyOf(Objects.requireNonNull(resolvers, "resolvers"));
     }
 
-    public InputStream resolve(FileRecord record) {
+    public ResolvedContent resolve(FileRecord record) {
         Objects.requireNonNull(record, "record");
         for (ReferResolver resolver : this.resolvers) {
             for (Refer refer : record.getRefs()) {
@@ -26,7 +26,7 @@ public final class ContentResolverDispatcher {
                 try {
                     InputStream content = resolver.resolve(refer);
                     if (content != null) {
-                        return content;
+                        return new ResolvedContent(refer, content);
                     }
                 } catch (IOException ignored) {
                     // Try the next resolver or refer.

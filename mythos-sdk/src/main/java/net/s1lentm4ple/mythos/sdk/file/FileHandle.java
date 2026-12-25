@@ -30,7 +30,7 @@ public final class FileHandle implements Serializable {
 
     public InputStream getContent() {
         return Objects.requireNonNull(
-                FileAccessHolder.get().getContent(this.contentId),
+                FileAccessHolder.get().getContent(this),
                 "FileAccess returned null content");
     }
 

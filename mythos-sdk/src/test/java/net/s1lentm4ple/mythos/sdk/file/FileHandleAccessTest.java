@@ -45,7 +45,7 @@ class FileHandleAccessTest {
         Set<Refer> refers = Set.of(new Refer(ReferType.URL, "https://example.test/a"));
         FileAccessHolder.set(new FileAccess() {
             @Override
-            public InputStream getContent(String contentId) {
+            public InputStream getContent(FileHandle handle) {
                 return content;
             }
 
