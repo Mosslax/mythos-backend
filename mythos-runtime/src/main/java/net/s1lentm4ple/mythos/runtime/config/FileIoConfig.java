@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.s1lentm4ple.mythos.runtime.file.MemoryContentStore;
-import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.*;
 import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.runtime.file.writer.*;
@@ -38,8 +38,10 @@ public class FileIoConfig {
     @Bean
     public MemoryContentStore memoryContentStore(
             @Value("${mythos.runtime.file.memory.max-entry-bytes:10485760}")
-            long maxEntryBytes) {
-        return new MemoryContentStore(maxEntryBytes);
+            long maxEntryBytes,
+            @Value("${mythos.runtime.file.memory.max-total-bytes:1073741824}")
+            long maxTotalBytes) {
+        return new MemoryContentStore(maxEntryBytes, maxTotalBytes);
     }
 
     @Bean

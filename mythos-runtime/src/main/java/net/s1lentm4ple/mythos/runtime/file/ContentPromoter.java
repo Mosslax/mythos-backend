@@ -2,7 +2,6 @@ package net.s1lentm4ple.mythos.runtime.file;
 
 import java.util.Objects;
 
-import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
 import net.s1lentm4ple.mythos.sdk.file.*;
 

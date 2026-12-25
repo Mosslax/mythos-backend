@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import net.s1lentm4ple.mythos.runtime.file.MemoryContentStore;
-import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.MemoryResolver;
 import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;

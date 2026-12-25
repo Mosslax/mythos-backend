@@ -4,7 +4,6 @@ import java.io.*;
 import java.util.List;
 import java.util.Set;
 
-import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ReferResolver;
 import net.s1lentm4ple.mythos.sdk.file.*;

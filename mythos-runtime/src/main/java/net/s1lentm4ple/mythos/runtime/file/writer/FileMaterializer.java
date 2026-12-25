@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import net.s1lentm4ple.mythos.runtime.file.MeasuredInputStream;
-import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
+import net.s1lentm4ple.mythos.runtime.file.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
 import net.s1lentm4ple.mythos.sdk.file.*;
 

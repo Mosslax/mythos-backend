@@ -1,5 +1,6 @@
-package net.s1lentm4ple.mythos.runtime.file.registry;
+package net.s1lentm4ple.mythos.runtime.file;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -9,6 +10,7 @@ public final class FileRecordRegistry {
 
     private final Map<String, FileRecord> records = new ConcurrentHashMap<>();
     private final Map<Refer, String> referOwners = new ConcurrentHashMap<>();
+    private final Map<String, Instant> createdAt = new ConcurrentHashMap<>();
 
     public FileRecord get(String contentId) {
         return this.records.get(Objects.requireNonNull(contentId, "contentId"));
@@ -17,6 +19,11 @@ public final class FileRecordRegistry {
     public synchronized void put(FileRecord record) {
         Objects.requireNonNull(record, "record");
         FileRecord previous = this.records.put(record.getContentId(), record);
+        if (previous == null) {
+            this.createdAt.putIfAbsent(
+                    record.getContentId(),
+                    Instant.now());
+        }
         this.reindex(previous, record);
     }
 
@@ -26,6 +33,9 @@ public final class FileRecordRegistry {
                 record.getContentId(),
                 record);
         if (previous == null) {
+            this.createdAt.putIfAbsent(
+                    record.getContentId(),
+                    Instant.now());
             this.reindex(null, record);
         }
         return previous == null;
@@ -35,6 +45,7 @@ public final class FileRecordRegistry {
         FileRecord previous = this.records.remove(
                 Objects.requireNonNull(contentId, "contentId"));
         if (previous != null) {
+            this.createdAt.remove(contentId);
             this.reindex(previous, null);
         }
         return previous;
@@ -84,6 +95,21 @@ public final class FileRecordRegistry {
         String contentId = this.referOwners.get(
                 Objects.requireNonNull(refer, "refer"));
         return contentId == null ? null : this.get(contentId);
+    }
+
+    public Set<String> provisionalIdsBefore(Instant cutoff) {
+        Objects.requireNonNull(cutoff, "cutoff");
+        Set<String> expired = new HashSet<>();
+        this.records.keySet().forEach(contentId -> {
+            if (!ContentIdUtils.isProvisional(contentId)) {
+                return;
+            }
+            Instant created = this.createdAt.get(contentId);
+            if (created != null && created.isBefore(cutoff)) {
+                expired.add(contentId);
+            }
+        });
+        return expired;
     }
 
     public synchronized void removeReferFromOtherRecords(
