@@ -25,6 +25,11 @@ public final class LocalFileWriter implements ReferWriter {
         }
 
         Path target = Path.of(request.url()).toAbsolutePath();
+        if (request.policy() == WritePolicy.FAIL_IF_EXISTS
+                && Files.exists(target)) {
+            throw new FileAlreadyExistsException(target.toString());
+        }
+
         Path parent = target.getParent();
         if (parent == null) {
             throw new IllegalArgumentException("target has no parent directory");

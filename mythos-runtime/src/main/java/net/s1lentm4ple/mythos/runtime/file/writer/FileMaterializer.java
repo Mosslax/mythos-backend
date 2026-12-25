@@ -42,15 +42,30 @@ public final class FileMaterializer {
         String contentId = ContentIdUtils.canonical(
                 measurement.digestHex(),
                 measurement.size());
-        this.recordRegistry.put(new FileRecord(
-                contentId,
-                Set.of(refer),
-                new Metadata()
-                        .setAndLock("size", TypeRef.of(Long.class), measurement.size())
-                        .setAndLock(
-                                "digest",
-                                TypeRef.of(String.class),
-                                measurement.digestHex())));
+
+        if (request.policy() == WritePolicy.REPLACE) {
+            this.recordRegistry.removeReferFromOtherRecords(
+                    new Refer(request.type(), request.url()),
+                    contentId);
+        }
+
+        FileRecord existing = this.recordRegistry.get(contentId);
+        if (existing != null) {
+            this.recordRegistry.addRefers(contentId, Set.of(refer));
+        } else {
+            this.recordRegistry.put(new FileRecord(
+                    contentId,
+                    Set.of(refer),
+                    new Metadata()
+                            .setAndLock(
+                                    "size",
+                                    TypeRef.of(Long.class),
+                                    measurement.size())
+                            .setAndLock(
+                                    "digest",
+                                    TypeRef.of(String.class),
+                                    measurement.digestHex())));
+        }
         return new FileHandle(contentId);
     }
 

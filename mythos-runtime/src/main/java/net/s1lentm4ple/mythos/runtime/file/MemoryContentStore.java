@@ -20,6 +20,10 @@ public final class MemoryContentStore {
     }
 
     public Refer store(String key, byte[] content) {
+        return this.store(key, content, false);
+    }
+
+    public Refer store(String key, byte[] content, boolean overwrite) {
         String normalizedKey = MemoryContentStore.requireKey(key);
         Objects.requireNonNull(content, "content");
         if (content.length > this.maxEntryBytes) {
@@ -27,7 +31,10 @@ public final class MemoryContentStore {
                     "memory content size " + content.length
                             + " exceeds limit " + this.maxEntryBytes);
         }
-        if (this.entries.putIfAbsent(normalizedKey, content.clone()) != null) {
+        byte[] stored = content.clone();
+        if (overwrite) {
+            this.entries.put(normalizedKey, stored);
+        } else if (this.entries.putIfAbsent(normalizedKey, stored) != null) {
             throw new IllegalStateException(
                     "memory refer already exists: " + normalizedKey);
         }
@@ -35,6 +42,13 @@ public final class MemoryContentStore {
     }
 
     public Refer store(String key, InputStream content) throws IOException {
+        return this.store(key, content, false);
+    }
+
+    public Refer store(
+            String key,
+            InputStream content,
+            boolean overwrite) throws IOException {
         String normalizedKey = MemoryContentStore.requireKey(key);
         Objects.requireNonNull(content, "content");
 
@@ -50,7 +64,7 @@ public final class MemoryContentStore {
             }
             buffer.write(chunk, 0, read);
         }
-        return this.store(normalizedKey, buffer.toByteArray());
+        return this.store(normalizedKey, buffer.toByteArray(), overwrite);
     }
 
     public InputStream openStream(String key) {

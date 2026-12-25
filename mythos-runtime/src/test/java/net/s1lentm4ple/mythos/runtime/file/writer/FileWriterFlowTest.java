@@ -81,4 +81,67 @@ class FileWriterFlowTest {
                         .get("size", TypeRef.of(Long.class))
                         .get());
     }
+
+    @Test
+    void materializerMergesRefersForSameContent(@TempDir Path tempDir)
+            throws IOException {
+        FileRecordRegistry registry = new FileRecordRegistry();
+        FileMaterializer materializer = new FileMaterializer(
+                List.of(new LocalFileWriter()),
+                registry);
+        byte[] content = "same-content".getBytes(StandardCharsets.UTF_8);
+        Path first = tempDir.resolve("first.bin");
+        Path second = tempDir.resolve("second.bin");
+
+        FileHandle firstHandle = materializer.materialize(
+                new WriteRequest(ReferType.LOCAL_FILE, first.toString()),
+                new ByteArrayInputStream(content));
+        FileHandle secondHandle = materializer.materialize(
+                new WriteRequest(ReferType.LOCAL_FILE, second.toString()),
+                new ByteArrayInputStream(content));
+
+        Assertions.assertEquals(
+                firstHandle.getContentId(),
+                secondHandle.getContentId());
+        Assertions.assertEquals(
+                2,
+                registry.get(firstHandle.getContentId()).getRefs().size());
+    }
+
+    @Test
+    void replaceRemovesOldReferMapping(@TempDir Path tempDir)
+            throws IOException {
+        FileRecordRegistry registry = new FileRecordRegistry();
+        FileMaterializer materializer = new FileMaterializer(
+                List.of(new LocalFileWriter()),
+                registry);
+        Path target = tempDir.resolve("target.bin");
+        byte[] oldContent = "old-content".getBytes(StandardCharsets.UTF_8);
+        byte[] newContent = "new-content".getBytes(StandardCharsets.UTF_8);
+
+        FileHandle oldHandle = materializer.materialize(
+                new WriteRequest(ReferType.LOCAL_FILE, target.toString()),
+                new ByteArrayInputStream(oldContent));
+        FileHandle newHandle = materializer.materialize(
+                new WriteRequest(
+                        ReferType.LOCAL_FILE,
+                        target.toString(),
+                        WritePolicy.REPLACE),
+                new ByteArrayInputStream(newContent));
+
+        Refer targetRefer = new Refer(ReferType.LOCAL_FILE, target.toString());
+        Assertions.assertNotEquals(
+                oldHandle.getContentId(),
+                newHandle.getContentId());
+        Assertions.assertFalse(
+                registry.get(oldHandle.getContentId())
+                        .getRefs()
+                        .contains(targetRefer));
+        Assertions.assertEquals(
+                newHandle.getContentId(),
+                registry.findByRefer(targetRefer).getContentId());
+        Assertions.assertEquals(
+                "new-content",
+                Files.readString(target, StandardCharsets.UTF_8));
+    }
 }

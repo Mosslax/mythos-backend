@@ -29,6 +29,9 @@ public final class MemoryWriter implements ReferWriter {
             throw new IllegalArgumentException(
                     "unsupported write type: " + request.type());
         }
-        return this.store.store(request.url(), content);
+        return this.store.store(
+                request.url(),
+                content,
+                request.policy() == WritePolicy.REPLACE);
     }
 }
