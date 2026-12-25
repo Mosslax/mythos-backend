@@ -10,6 +10,7 @@ import java.util.List;
 import net.s1lentm4ple.mythos.runtime.file.MemoryContentStore;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.MemoryResolver;
+import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
 import net.s1lentm4ple.mythos.sdk.file.*;
 
@@ -21,7 +22,8 @@ class FileWriterFlowTest {
     @Test
     void localFileWriterWritesAtomically(@TempDir Path tempDir) throws IOException {
         Path target = tempDir.resolve("output.bin");
-        LocalFileWriter writer = new LocalFileWriter();
+        LocalFileWriter writer = new LocalFileWriter(
+                new LocalPathPolicy(List.of(tempDir)));
 
         Refer refer = writer.write(
                 new WriteRequest(ReferType.LOCAL_FILE, target.toString()),
@@ -63,7 +65,8 @@ class FileWriterFlowTest {
             throws IOException {
         FileRecordRegistry registry = new FileRecordRegistry();
         FileMaterializer materializer = new FileMaterializer(
-                List.of(new LocalFileWriter()),
+                List.of(new LocalFileWriter(
+                        new LocalPathPolicy(List.of(tempDir)))),
                 registry);
         byte[] content = "hello".getBytes(StandardCharsets.UTF_8);
         Path target = tempDir.resolve("materialized.bin");
@@ -87,7 +90,8 @@ class FileWriterFlowTest {
             throws IOException {
         FileRecordRegistry registry = new FileRecordRegistry();
         FileMaterializer materializer = new FileMaterializer(
-                List.of(new LocalFileWriter()),
+                List.of(new LocalFileWriter(
+                        new LocalPathPolicy(List.of(tempDir)))),
                 registry);
         byte[] content = "same-content".getBytes(StandardCharsets.UTF_8);
         Path first = tempDir.resolve("first.bin");
@@ -113,7 +117,8 @@ class FileWriterFlowTest {
             throws IOException {
         FileRecordRegistry registry = new FileRecordRegistry();
         FileMaterializer materializer = new FileMaterializer(
-                List.of(new LocalFileWriter()),
+                List.of(new LocalFileWriter(
+                        new LocalPathPolicy(List.of(tempDir)))),
                 registry);
         Path target = tempDir.resolve("target.bin");
         byte[] oldContent = "old-content".getBytes(StandardCharsets.UTF_8);
@@ -144,4 +149,5 @@ class FileWriterFlowTest {
                 "new-content",
                 Files.readString(target, StandardCharsets.UTF_8));
     }
+
 }

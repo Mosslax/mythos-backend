@@ -5,10 +5,17 @@ import java.io.InputStream;
 import java.nio.file.*;
 import java.util.Objects;
 
+import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
 import net.s1lentm4ple.mythos.sdk.file.ReferType;
 
 public final class LocalFileWriter implements ReferWriter {
+
+    private final LocalPathPolicy pathPolicy;
+
+    public LocalFileWriter(LocalPathPolicy pathPolicy) {
+        this.pathPolicy = Objects.requireNonNull(pathPolicy, "pathPolicy");
+    }
 
     @Override
     public boolean supports(WriteRequest request) {
@@ -24,7 +31,7 @@ public final class LocalFileWriter implements ReferWriter {
                     "unsupported write type: " + request.type());
         }
 
-        Path target = Path.of(request.url()).toAbsolutePath();
+        Path target = this.pathPolicy.resolve(request.url());
         if (request.policy() == WritePolicy.FAIL_IF_EXISTS
                 && Files.exists(target)) {
             throw new FileAlreadyExistsException(target.toString());

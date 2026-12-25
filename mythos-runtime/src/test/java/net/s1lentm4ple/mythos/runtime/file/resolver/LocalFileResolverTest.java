@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
+import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
 import net.s1lentm4ple.mythos.sdk.file.ReferType;
 
@@ -18,7 +20,8 @@ class LocalFileResolverTest {
     void resolvesLocalFileRefer(@TempDir Path tempDir) throws IOException {
         Path file = tempDir.resolve("sample.txt");
         Files.writeString(file, "hello");
-        LocalFileResolver resolver = new LocalFileResolver();
+        LocalFileResolver resolver = new LocalFileResolver(
+                new LocalPathPolicy(List.of(tempDir)));
         Refer refer = new Refer(ReferType.LOCAL_FILE, file.toString());
 
         Assertions.assertTrue(resolver.supports(refer));
@@ -31,7 +34,8 @@ class LocalFileResolverTest {
 
     @Test
     void rejectsUnsupportedReferType() {
-        LocalFileResolver resolver = new LocalFileResolver();
+        LocalFileResolver resolver = new LocalFileResolver(
+                new LocalPathPolicy(List.of()));
         Refer refer = new Refer(ReferType.URL, "https://example.test/a");
 
         Assertions.assertFalse(resolver.supports(refer));
@@ -41,7 +45,8 @@ class LocalFileResolverTest {
 
     @Test
     void failsWhenLocalFileMissing(@TempDir Path tempDir) {
-        LocalFileResolver resolver = new LocalFileResolver();
+        LocalFileResolver resolver = new LocalFileResolver(
+                new LocalPathPolicy(List.of(tempDir)));
         Refer refer = new Refer(
                 ReferType.LOCAL_FILE,
                 tempDir.resolve("missing.txt").toString());

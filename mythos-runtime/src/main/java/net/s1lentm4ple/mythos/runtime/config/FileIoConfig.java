@@ -1,10 +1,13 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import net.s1lentm4ple.mythos.runtime.file.MemoryContentStore;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.*;
+import net.s1lentm4ple.mythos.runtime.file.security.LocalPathPolicy;
 import net.s1lentm4ple.mythos.runtime.file.writer.*;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -15,8 +18,21 @@ import org.springframework.context.annotation.Configuration;
 public class FileIoConfig {
 
     @Bean
-    public LocalFileResolver localFileResolver() {
-        return new LocalFileResolver();
+    public LocalPathPolicy localPathPolicy(
+            @Value("${mythos.runtime.file.local.roots:.}")
+            String roots) {
+        List<Path> allowedRoots = new ArrayList<>();
+        for (String root : roots.split(",")) {
+            if (!root.isBlank()) {
+                allowedRoots.add(Path.of(root.trim()));
+            }
+        }
+        return new LocalPathPolicy(allowedRoots);
+    }
+
+    @Bean
+    public LocalFileResolver localFileResolver(LocalPathPolicy localPathPolicy) {
+        return new LocalFileResolver(localPathPolicy);
     }
 
     @Bean
@@ -40,8 +56,8 @@ public class FileIoConfig {
     }
 
     @Bean
-    public LocalFileWriter localFileWriter() {
-        return new LocalFileWriter();
+    public LocalFileWriter localFileWriter(LocalPathPolicy localPathPolicy) {
+        return new LocalFileWriter(localPathPolicy);
     }
 
     @Bean

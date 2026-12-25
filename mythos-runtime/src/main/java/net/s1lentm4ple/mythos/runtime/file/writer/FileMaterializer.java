@@ -33,7 +33,9 @@ public final class FileMaterializer {
                 content,
                 measurementRef::set);
 
-        Refer refer = writer.write(request, measured);
+        Refer refer = Objects.requireNonNull(
+                writer.write(request, measured),
+                "writer returned null refer");
         ContentMeasurement measurement = measurementRef.get();
         if (measurement == null) {
             throw new IllegalStateException("writer did not consume content");
@@ -42,7 +44,6 @@ public final class FileMaterializer {
         String contentId = ContentIdUtils.canonical(
                 measurement.digestHex(),
                 measurement.size());
-
         if (request.policy() == WritePolicy.REPLACE) {
             this.recordRegistry.removeReferFromOtherRecords(
                     new Refer(request.type(), request.url()),
