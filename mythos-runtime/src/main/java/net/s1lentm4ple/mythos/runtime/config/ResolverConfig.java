@@ -2,9 +2,7 @@ package net.s1lentm4ple.mythos.runtime.config;
 
 import java.util.List;
 
-import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
-import net.s1lentm4ple.mythos.runtime.file.resolver.LocalFileResolver;
-import net.s1lentm4ple.mythos.runtime.file.resolver.MemoryResolver;
+import net.s1lentm4ple.mythos.runtime.file.resolver.*;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

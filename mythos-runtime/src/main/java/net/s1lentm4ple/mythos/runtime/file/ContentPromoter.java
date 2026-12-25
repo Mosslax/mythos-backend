@@ -4,12 +4,7 @@ import java.util.Objects;
 
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
-import net.s1lentm4ple.mythos.sdk.file.ContentAssertion;
-import net.s1lentm4ple.mythos.sdk.file.ContentIdUtils;
-import net.s1lentm4ple.mythos.sdk.file.FileHandle;
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Metadata;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 public final class ContentPromoter {
 
@@ -23,19 +18,27 @@ public final class ContentPromoter {
             FileHandle handle,
             FileRecord record,
             Refer refer,
-            long size,
-            String digestHex) {
-        this.validate(Objects.requireNonNull(refer, "refer"), size, digestHex);
+            ContentMeasurement measurement) {
+        ContentAssertion assertion = Objects.requireNonNull(refer, "refer")
+                .getAssertion();
+        if (assertion != null) {
+            assertion.validate(measurement);
+        }
 
         record.getObservedMetadata().update(new Metadata()
-                .setAndLock("size", TypeRef.of(Long.class), size)
-                .setAndLock("digest", TypeRef.of(String.class), digestHex));
+                .setAndLock("size", TypeRef.of(Long.class), measurement.size())
+                .setAndLock(
+                        "digest",
+                        TypeRef.of(String.class),
+                        measurement.digestHex()));
 
         if (!ContentIdUtils.isProvisional(record.getContentId())) {
             return;
         }
 
-        String canonicalId = ContentIdUtils.canonical(digestHex, size);
+        String canonicalId = ContentIdUtils.canonical(
+                measurement.digestHex(),
+                measurement.size());
         this.recordRegistry.put(new FileRecord(
                 canonicalId,
                 record.getRefs(),
@@ -44,19 +47,4 @@ public final class ContentPromoter {
         handle.setContentId(canonicalId);
     }
 
-    private void validate(Refer refer, long size, String digestHex) {
-        ContentAssertion assertion = refer.getAssertion();
-        if (assertion == null) {
-            return;
-        }
-        if (assertion.getSize() != null && assertion.getSize() != size) {
-            throw new IllegalStateException(
-                    "content size does not match assertion");
-        }
-        if (assertion.getDigest() != null
-                && !assertion.getDigest().equalsIgnoreCase(digestHex)) {
-            throw new IllegalStateException(
-                    "content digest does not match assertion");
-        }
-    }
 }

@@ -9,8 +9,7 @@ import java.nio.file.Path;
 import net.s1lentm4ple.mythos.sdk.file.Refer;
 import net.s1lentm4ple.mythos.sdk.file.ReferType;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 class LocalFileResolverTest {

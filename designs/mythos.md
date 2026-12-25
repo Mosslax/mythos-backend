@@ -75,7 +75,7 @@ Mythos 中文件资源的表层抽象，目标是在默认路径上对业务隐�
 
 #### 1.2.1. FileAccess
 
-runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessHolder`。它只负责以 `contentId` 为入口转交请求，不包含具体解析逻辑。
+runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessHolder`。`getContent()` 接收 `FileHandle`，从注册表取得 `FileRecord`，交由解析机制打开内容，并包装为测量流。
 
 #### 1.2.2. 注册表
 
@@ -87,9 +87,16 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
 
 #### 1.2.3. 解析机制
 
-`ContentResolverDispatcher` 从 `FileRecord.refs` 选择可解析的 refer，交给对应的 `ReferResolver` 打开内容。
+`ContentResolverDispatcher` 按 resolver 顺序遍历 `FileRecord.refs`，返回实际使用的 `Refer` 和内容流。`ReferResolver` 负责打开具体内容。
 
 > 当前提供 `LOCAL_FILE` 和 `MEMORY` 解析器，`URL`、`OBJECT_STORAGE` 作为后续扩展。
+
+#### 1.2.4. 内容实测与转正
+
+`MeasuredInputStream` 在读取时计算 `size` 和 SHA-256 digest，EOF 后交给 `ContentPromoter`：
+- 校验实际使用的 `Refer.assertion`。
+- 将 `size`、`digest` 写入 `observedMetadata`。
+- provisional 时生成 canonical id，替换注册表记录并回写 `FileHandle.contentId`。
 
 #### 1.2.x. 设计决策
 
@@ -109,9 +116,17 @@ runtime 提供 `RuntimeFileAccess` 实现 `FileAccess` 并注册到 `FileAccessH
   - 结论：内存内容超过 `maxEntryBytes` 时拒绝存储，不生成 refer。
   - 影响：超限内容不会进入内存注册表。
 
-### 1.3. 懒加载机制
+- **\[D-5\] 测量与转正时机**
+  - 结论：内容 `size` 与 digest 在流读取过程中计算，EOF 后统一校验和转正。
+  - 影响：未读完整流不会写入实测事实或转正。
 
-***TBA***
+- **\[D-6\] provisional 转 canonical 方式**
+  - 结论：通过 `put()`、`remove()` 和 `setContentId()` 完成转正，不维护别名表。
+  - 影响：注册表保持单一事实来源。
+
+- **\[D-7\] assertion 校验范围**
+  - 结论：当前仅校验 `size` 与 `digest`。
+  - 影响：`version` 留待语义明确后再处理。
 
 ## 2. 算子与工作流
 

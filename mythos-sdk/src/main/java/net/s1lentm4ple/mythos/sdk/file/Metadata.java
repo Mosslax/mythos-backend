@@ -5,9 +5,7 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.Set;
 
-import net.s1lentm4ple.mythos.sdk.data.Slot;
-import net.s1lentm4ple.mythos.sdk.data.TypeRef;
-import net.s1lentm4ple.mythos.sdk.data.TypedSlotMap;
+import net.s1lentm4ple.mythos.sdk.data.*;
 
 /**
  * File metadata backed by a shared typed slot container.

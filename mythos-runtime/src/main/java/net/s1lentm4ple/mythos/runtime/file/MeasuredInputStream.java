@@ -1,19 +1,19 @@
 package net.s1lentm4ple.mythos.runtime.file;
 
-import java.io.FilterInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import net.s1lentm4ple.mythos.sdk.file.ContentMeasurement;
+
 public final class MeasuredInputStream extends FilterInputStream {
 
     @FunctionalInterface
     public interface Listener {
-        void onComplete(long size, String digestHex);
+        void onComplete(ContentMeasurement measurement);
     }
 
     private final MessageDigest digest;
@@ -53,9 +53,9 @@ public final class MeasuredInputStream extends FilterInputStream {
 
     private void complete() {
         if (this.completed.compareAndSet(false, true)) {
-            this.listener.onComplete(
+            this.listener.onComplete(new ContentMeasurement(
                     this.size,
-                    HexFormat.of().formatHex(this.digest.digest()));
+                    HexFormat.of().formatHex(this.digest.digest())));
         }
     }
 

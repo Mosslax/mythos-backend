@@ -2,6 +2,7 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,6 +31,19 @@ public final class ContentAssertion implements Serializable {
         }
         if (this.size != null && this.size < 0) {
             throw new IllegalArgumentException("size must be non-negative");
+        }
+    }
+
+    public void validate(ContentMeasurement measurement) {
+        Objects.requireNonNull(measurement, "measurement");
+        if (this.size != null && this.size != measurement.size()) {
+            throw new IllegalStateException(
+                    "content size does not match assertion");
+        }
+        if (this.digest != null
+                && !this.digest.equalsIgnoreCase(measurement.digestHex())) {
+            throw new IllegalStateException(
+                    "content digest does not match assertion");
         }
     }
 

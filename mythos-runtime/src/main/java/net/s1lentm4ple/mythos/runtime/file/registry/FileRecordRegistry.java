@@ -1,15 +1,9 @@
 package net.s1lentm4ple.mythos.runtime.file.registry;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Metadata;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 public final class FileRecordRegistry {
 

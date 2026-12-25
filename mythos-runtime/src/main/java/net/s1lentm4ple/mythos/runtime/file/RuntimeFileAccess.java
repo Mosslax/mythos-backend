@@ -7,10 +7,7 @@ import java.util.Set;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
 import net.s1lentm4ple.mythos.runtime.file.resolver.ResolvedContent;
-import net.s1lentm4ple.mythos.sdk.file.FileAccess;
-import net.s1lentm4ple.mythos.sdk.file.FileHandle;
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 public final class RuntimeFileAccess implements FileAccess {
 
@@ -33,12 +30,11 @@ public final class RuntimeFileAccess implements FileAccess {
         ResolvedContent resolved = this.resolverDispatcher.resolve(record);
         return new MeasuredInputStream(
                 resolved.content(),
-                (size, digestHex) -> this.contentPromoter.complete(
+                measurement -> this.contentPromoter.complete(
                         handle,
                         record,
                         resolved.refer(),
-                        size,
-                        digestHex));
+                        measurement));
     }
 
     @Override

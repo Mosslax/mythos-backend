@@ -8,13 +8,7 @@ import java.util.Set;
 
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
-import net.s1lentm4ple.mythos.sdk.file.ContentAssertion;
-import net.s1lentm4ple.mythos.sdk.file.ContentIdUtils;
-import net.s1lentm4ple.mythos.sdk.file.FileHandle;
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Metadata;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
-import net.s1lentm4ple.mythos.sdk.file.ReferType;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -35,7 +29,11 @@ class ContentPromoterTest {
         String digestHex = ContentPromoterTest.sha256(content);
         Refer refer = new Refer(ReferType.MEMORY, "memory:one");
 
-        promoter.complete(handle, record, refer, content.length, digestHex);
+        promoter.complete(
+                handle,
+                record,
+                refer,
+                new ContentMeasurement(content.length, digestHex));
 
         String canonicalId = ContentIdUtils.canonical(digestHex, content.length);
         Assertions.assertEquals(canonicalId, handle.getContentId());
@@ -71,8 +69,7 @@ class ContentPromoterTest {
                         handle,
                         record,
                         refer,
-                        content.length,
-                        digestHex));
+                        new ContentMeasurement(content.length, digestHex)));
         Assertions.assertNotNull(registry.get("provisional:one"));
         Assertions.assertEquals("provisional:one", handle.getContentId());
     }

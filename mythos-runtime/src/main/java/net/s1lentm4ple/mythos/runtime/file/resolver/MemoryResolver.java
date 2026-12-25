@@ -2,9 +2,7 @@ package net.s1lentm4ple.mythos.runtime.file.resolver;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.s1lentm4ple.mythos.sdk.file.Refer;

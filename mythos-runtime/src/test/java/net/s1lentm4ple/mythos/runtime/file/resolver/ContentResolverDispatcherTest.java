@@ -1,15 +1,10 @@
 package net.s1lentm4ple.mythos.runtime.file.resolver;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.List;
 import java.util.Set;
 
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Metadata;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
-import net.s1lentm4ple.mythos.sdk.file.ReferType;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

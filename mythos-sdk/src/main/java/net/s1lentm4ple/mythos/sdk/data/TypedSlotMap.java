@@ -2,9 +2,7 @@ package net.s1lentm4ple.mythos.sdk.data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**

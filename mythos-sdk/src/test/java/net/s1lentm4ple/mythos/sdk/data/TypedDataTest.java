@@ -1,8 +1,6 @@
 package net.s1lentm4ple.mythos.sdk.data;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

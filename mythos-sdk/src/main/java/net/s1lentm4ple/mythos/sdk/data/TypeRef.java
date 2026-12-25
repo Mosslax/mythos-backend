@@ -2,9 +2,7 @@ package net.s1lentm4ple.mythos.sdk.data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
+import java.lang.reflect.*;
 import java.util.Objects;
 
 /**

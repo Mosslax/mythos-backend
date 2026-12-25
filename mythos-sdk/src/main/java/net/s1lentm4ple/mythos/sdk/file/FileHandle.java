@@ -1,8 +1,6 @@
 package net.s1lentm4ple.mythos.sdk.file;
 
-import java.io.Serial;
-import java.io.Serializable;
-import java.io.InputStream;
+import java.io.*;
 import java.util.Objects;
 import java.util.Set;
 

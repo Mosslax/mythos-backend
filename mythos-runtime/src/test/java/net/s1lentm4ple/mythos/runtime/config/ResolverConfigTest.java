@@ -1,8 +1,6 @@
 package net.s1lentm4ple.mythos.runtime.config;
 
-import net.s1lentm4ple.mythos.runtime.file.resolver.LocalFileResolver;
-import net.s1lentm4ple.mythos.runtime.file.resolver.MemoryResolver;
-import net.s1lentm4ple.mythos.runtime.file.resolver.ContentResolverDispatcher;
+import net.s1lentm4ple.mythos.runtime.file.resolver.*;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

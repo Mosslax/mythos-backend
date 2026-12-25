@@ -2,9 +2,7 @@ package net.s1lentm4ple.mythos.sdk.file;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
