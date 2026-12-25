@@ -1,6 +1,7 @@
 package net.s1lentm4ple.mythos.sdk.data;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
@@ -18,6 +19,22 @@ class TypedDataTest {
     void parameterizedTypeRefsDistinguishTypeArguments() {
         Assertions.assertEquals(new TypeRef<List<String>>() {}, new TypeRef<List<String>>() {});
         Assertions.assertNotEquals(new TypeRef<List<String>>() {}, new TypeRef<List<Integer>>() {});
+    }
+
+    @Test
+    void typeRefFromStringResolvesTypeNames() {
+        Assertions.assertEquals(
+                new TypeRef<List<String>>() {},
+                TypeRef.fromString("List<String>"));
+        Assertions.assertEquals(
+                new TypeRef<Map<String, List<Integer>>>() {},
+                TypeRef.fromString("Map<String, List<Integer>>"));
+        Assertions.assertEquals(
+                TypeRef.of(String.class),
+                TypeRef.fromString("String"));
+        Assertions.assertEquals(
+                TypeRef.of(TypeRefFromStringSample.class),
+                TypeRef.fromString("TypeRefFromStringSample"));
     }
 
     @Test

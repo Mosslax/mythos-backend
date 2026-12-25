@@ -33,6 +33,10 @@ public abstract class TypeRef<T> implements Serializable {
         return new ClassTypeRef<>(Objects.requireNonNull(type, "type").getName());
     }
 
+    public static <T> TypeRef<T> fromString(String spec) {
+        return TypeRef.forTypeName(TypeNameResolver.resolve(spec));
+    }
+
     public final String typeName() {
         return this.typeName;
     }
@@ -51,6 +55,10 @@ public abstract class TypeRef<T> implements Serializable {
     @Override
     public final String toString() {
         return this.typeName;
+    }
+
+    private static <T> TypeRef<T> forTypeName(String typeName) {
+        return new SerializedTypeRef<>(typeName);
     }
 
     private static String captureTypeName(Class<?> owner) {
