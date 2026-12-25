@@ -2,20 +2,13 @@ package net.s1lentm4ple.mythos.runtime.file.writer;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 import net.s1lentm4ple.mythos.runtime.file.MeasuredInputStream;
 import net.s1lentm4ple.mythos.runtime.file.registry.FileRecordRegistry;
 import net.s1lentm4ple.mythos.sdk.data.TypeRef;
-import net.s1lentm4ple.mythos.sdk.file.ContentIdUtils;
-import net.s1lentm4ple.mythos.sdk.file.ContentMeasurement;
-import net.s1lentm4ple.mythos.sdk.file.FileHandle;
-import net.s1lentm4ple.mythos.sdk.file.FileRecord;
-import net.s1lentm4ple.mythos.sdk.file.Metadata;
-import net.s1lentm4ple.mythos.sdk.file.Refer;
+import net.s1lentm4ple.mythos.sdk.file.*;
 
 public final class FileMaterializer {
 
